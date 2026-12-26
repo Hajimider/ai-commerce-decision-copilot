@@ -1,0 +1,7 @@
+{
+  "run_id": "olist_full_2026",
+  "model_version": "v1.0.0-xgboost-olist_full_2026",
+  "winner_model": "xgboost",
+  "artifact_dir": "olist_full_2026",
+  "bundle_sha256": "ed7186984dc6c71d"
+}

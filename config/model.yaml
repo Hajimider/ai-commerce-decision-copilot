@@ -1,0 +1,97 @@
+version: "1.0.0"
+seed: 2026
+
+features:
+  numeric:
+    - purchase_month
+    - purchase_weekday
+    - purchase_hour
+    - item_count
+    - seller_count
+    - goods_brl
+    - freight_brl
+    - promised_days
+  categorical:
+    - customer_state
+    - primary_seller_state
+    - primary_category
+  whitelist:
+    - purchase_month
+    - purchase_weekday
+    - purchase_hour
+    - customer_state
+    - primary_seller_state
+    - primary_category
+    - item_count
+    - seller_count
+    - goods_brl
+    - freight_brl
+    - promised_days
+  forbidden:
+    - order_approved_at
+    - shipping_limit_date
+    - order_delivered_carrier_date
+    - order_delivered_customer_date
+    - order_status
+    - review_score
+    - review_comment_title
+    - review_comment_message
+    - review_creation_date
+    - review_answer_timestamp
+    - payment_value
+    - payment_total_brl
+    - review_count
+    - label
+    - observed_at
+    - late_count
+    - delivered_count
+    - exclusion_reason
+    - actual_delivery_days
+    - approval_delay_hours
+
+split:
+  ratios:
+    train: 0.60
+    calib: 0.10
+    val: 0.10
+    test: 0.20
+  test_followup_days: 30
+
+calibration:
+  method: "sigmoid"
+  n_bins: 10
+
+threshold:
+  capacity_ratio: 0.15
+
+models:
+  logistic_regression:
+    C: 0.5
+    max_iter: 1000
+    class_weight: "balanced"
+  lightgbm:
+    n_estimators: 120
+    learning_rate: 0.05
+    num_leaves: 15
+    min_child_samples: 25
+    subsample: 0.85
+    colsample_bytree: 0.85
+  xgboost:
+    n_estimators: 120
+    learning_rate: 0.05
+    max_depth: 4
+    min_child_weight: 5
+    subsample: 0.85
+    colsample_bytree: 0.85
+    reg_lambda: 2.0
+
+policy:
+  relative_risk_reductions: [0.0, 0.1, 0.2, 0.3]
+  intervention_costs_brl: [2.0, 5.0, 10.0]
+  strategies:
+    subsidy:
+      loss_per_delay_brl: 45.0
+      description: "高风险订单延迟赔付/物流补贴（离线情景模拟）"
+    reroute:
+      loss_per_delay_brl: 60.0
+      description: "高风险跨州订单前置换仓/优先承运（离线情景模拟）"

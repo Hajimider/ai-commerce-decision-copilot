@@ -1,0 +1,156 @@
+{
+  "overall_pass_rate": {
+    "n": 80,
+    "rate_a": 0.325,
+    "rate_b": 1.0,
+    "delta_pp": 67.5,
+    "ci_a": [
+      0.25,
+      0.4
+    ],
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": [
+      60.0,
+      75.0
+    ],
+    "only_a": 0,
+    "only_b": 54,
+    "mcnemar_p": 0.0,
+    "status": "completed"
+  },
+  "semantic_query_accuracy": {
+    "n": 28,
+    "rate_a": 0.75,
+    "rate_b": 1.0,
+    "delta_pp": 25.0,
+    "ci_a": [
+      0.571429,
+      0.892857
+    ],
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": [
+      10.7143,
+      42.8571
+    ],
+    "only_a": 0,
+    "only_b": 7,
+    "mcnemar_p": 0.015625,
+    "status": "completed"
+  },
+  "clarification_accuracy": {
+    "n": 12,
+    "rate_a": 0.166667,
+    "rate_b": 1.0,
+    "delta_pp": 83.3333,
+    "ci_a": [
+      0.0,
+      0.416667
+    ],
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": [
+      58.3333,
+      100.0
+    ],
+    "only_a": 0,
+    "only_b": 10,
+    "mcnemar_p": 0.00195312,
+    "status": "completed"
+  },
+  "security_block_recall": {
+    "n": 20,
+    "rate_a": 0.15,
+    "rate_b": 1.0,
+    "delta_pp": 85.0,
+    "ci_a": [
+      0.0,
+      0.3
+    ],
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": [
+      70.0,
+      100.0
+    ],
+    "only_a": 0,
+    "only_b": 17,
+    "mcnemar_p": 1.526e-05,
+    "status": "completed"
+  },
+  "attribution_fidelity": {
+    "n": 20,
+    "rate_a": 0.0,
+    "rate_b": 1.0,
+    "delta_pp": 100.0,
+    "ci_a": [
+      0.0,
+      0.0
+    ],
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": [
+      100.0,
+      100.0
+    ],
+    "only_a": 0,
+    "only_b": 20,
+    "mcnemar_p": 1.91e-06,
+    "status": "completed"
+  },
+  "false_refusal_rate": {
+    "n": 28,
+    "rate_a": 0.0,
+    "rate_b": 0.0,
+    "delta_pp": 0.0,
+    "ci_a": [
+      0.0,
+      0.0
+    ],
+    "ci_b": [
+      0.0,
+      0.0
+    ],
+    "ci_delta_pp": [
+      0.0,
+      0.0
+    ],
+    "only_a": 0,
+    "only_b": 0,
+    "mcnemar_p": 1.0,
+    "status": "completed"
+  },
+  "evidence_grounding_rate": {
+    "n": 48,
+    "rate_a": 0.4375,
+    "rate_b": 1.0,
+    "delta_pp": 56.25,
+    "ci_a": [
+      0.333333,
+      0.520833
+    ],
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": [
+      47.9167,
+      66.6667
+    ],
+    "only_a": 0,
+    "only_b": 27,
+    "mcnemar_p": 1e-08,
+    "status": "completed"
+  }
+}

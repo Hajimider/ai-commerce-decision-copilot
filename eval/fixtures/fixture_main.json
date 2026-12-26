@@ -1,0 +1,1130 @@
+{
+  "snapshot_id": "eval_fixture_main_v1",
+  "source": "eval_fixture",
+  "as_of": "2026-03-31 23:59:59",
+  "incomplete_months": [],
+  "monthly_state": [
+    {
+      "month": "2025-01",
+      "state": "SP",
+      "order_count": 120,
+      "delivered_count": 118,
+      "late_count": 6,
+      "gmv_brl": "13260.00"
+    },
+    {
+      "month": "2025-01",
+      "state": "RJ",
+      "order_count": 50,
+      "delivered_count": 48,
+      "late_count": 8,
+      "gmv_brl": "6762.50"
+    },
+    {
+      "month": "2025-01",
+      "state": "MG",
+      "order_count": 40,
+      "delivered_count": 38,
+      "late_count": 4,
+      "gmv_brl": "4200.00"
+    },
+    {
+      "month": "2025-01",
+      "state": "BA",
+      "order_count": 30,
+      "delivered_count": 28,
+      "late_count": 5,
+      "gmv_brl": "3622.50"
+    },
+    {
+      "month": "2025-01",
+      "state": "UNKNOWN",
+      "order_count": 10,
+      "delivered_count": 9,
+      "late_count": 2,
+      "gmv_brl": "950.00"
+    },
+    {
+      "month": "2025-02",
+      "state": "SP",
+      "order_count": 124,
+      "delivered_count": 122,
+      "late_count": 7,
+      "gmv_brl": "13702.00"
+    },
+    {
+      "month": "2025-02",
+      "state": "RJ",
+      "order_count": 51,
+      "delivered_count": 49,
+      "late_count": 9,
+      "gmv_brl": "6897.75"
+    },
+    {
+      "month": "2025-02",
+      "state": "MG",
+      "order_count": 42,
+      "delivered_count": 40,
+      "late_count": 5,
+      "gmv_brl": "4410.00"
+    },
+    {
+      "month": "2025-02",
+      "state": "BA",
+      "order_count": 33,
+      "delivered_count": 31,
+      "late_count": 6,
+      "gmv_brl": "3984.75"
+    },
+    {
+      "month": "2025-02",
+      "state": "UNKNOWN",
+      "order_count": 11,
+      "delivered_count": 10,
+      "late_count": 3,
+      "gmv_brl": "1045.00"
+    },
+    {
+      "month": "2025-03",
+      "state": "SP",
+      "order_count": 128,
+      "delivered_count": 126,
+      "late_count": 8,
+      "gmv_brl": "14144.00"
+    },
+    {
+      "month": "2025-03",
+      "state": "RJ",
+      "order_count": 52,
+      "delivered_count": 50,
+      "late_count": 10,
+      "gmv_brl": "7033.00"
+    },
+    {
+      "month": "2025-03",
+      "state": "MG",
+      "order_count": 44,
+      "delivered_count": 42,
+      "late_count": 4,
+      "gmv_brl": "4620.00"
+    },
+    {
+      "month": "2025-03",
+      "state": "BA",
+      "order_count": 36,
+      "delivered_count": 34,
+      "late_count": 7,
+      "gmv_brl": "4347.00"
+    },
+    {
+      "month": "2025-03",
+      "state": "UNKNOWN",
+      "order_count": 12,
+      "delivered_count": 11,
+      "late_count": 2,
+      "gmv_brl": "1140.00"
+    },
+    {
+      "month": "2025-04",
+      "state": "SP",
+      "order_count": 132,
+      "delivered_count": 130,
+      "late_count": 6,
+      "gmv_brl": "14586.00"
+    },
+    {
+      "month": "2025-04",
+      "state": "RJ",
+      "order_count": 53,
+      "delivered_count": 51,
+      "late_count": 11,
+      "gmv_brl": "7168.25"
+    },
+    {
+      "month": "2025-04",
+      "state": "MG",
+      "order_count": 46,
+      "delivered_count": 44,
+      "late_count": 5,
+      "gmv_brl": "4830.00"
+    },
+    {
+      "month": "2025-04",
+      "state": "BA",
+      "order_count": 39,
+      "delivered_count": 37,
+      "late_count": 5,
+      "gmv_brl": "4709.25"
+    },
+    {
+      "month": "2025-04",
+      "state": "UNKNOWN",
+      "order_count": 10,
+      "delivered_count": 9,
+      "late_count": 3,
+      "gmv_brl": "950.00"
+    },
+    {
+      "month": "2025-05",
+      "state": "SP",
+      "order_count": 136,
+      "delivered_count": 134,
+      "late_count": 7,
+      "gmv_brl": "15028.00"
+    },
+    {
+      "month": "2025-05",
+      "state": "RJ",
+      "order_count": 54,
+      "delivered_count": 52,
+      "late_count": 8,
+      "gmv_brl": "7303.50"
+    },
+    {
+      "month": "2025-05",
+      "state": "MG",
+      "order_count": 48,
+      "delivered_count": 46,
+      "late_count": 4,
+      "gmv_brl": "5040.00"
+    },
+    {
+      "month": "2025-05",
+      "state": "BA",
+      "order_count": 30,
+      "delivered_count": 28,
+      "late_count": 6,
+      "gmv_brl": "3622.50"
+    },
+    {
+      "month": "2025-05",
+      "state": "UNKNOWN",
+      "order_count": 11,
+      "delivered_count": 10,
+      "late_count": 2,
+      "gmv_brl": "1045.00"
+    },
+    {
+      "month": "2025-06",
+      "state": "SP",
+      "order_count": 140,
+      "delivered_count": 138,
+      "late_count": 8,
+      "gmv_brl": "15470.00"
+    },
+    {
+      "month": "2025-06",
+      "state": "RJ",
+      "order_count": 55,
+      "delivered_count": 53,
+      "late_count": 9,
+      "gmv_brl": "7438.75"
+    },
+    {
+      "month": "2025-06",
+      "state": "MG",
+      "order_count": 40,
+      "delivered_count": 38,
+      "late_count": 5,
+      "gmv_brl": "4200.00"
+    },
+    {
+      "month": "2025-06",
+      "state": "BA",
+      "order_count": 33,
+      "delivered_count": 31,
+      "late_count": 7,
+      "gmv_brl": "3984.75"
+    },
+    {
+      "month": "2025-06",
+      "state": "UNKNOWN",
+      "order_count": 12,
+      "delivered_count": 11,
+      "late_count": 3,
+      "gmv_brl": "1140.00"
+    },
+    {
+      "month": "2025-07",
+      "state": "SP",
+      "order_count": 144,
+      "delivered_count": 142,
+      "late_count": 6,
+      "gmv_brl": "15912.00"
+    },
+    {
+      "month": "2025-07",
+      "state": "RJ",
+      "order_count": 56,
+      "delivered_count": 54,
+      "late_count": 10,
+      "gmv_brl": "7574.00"
+    },
+    {
+      "month": "2025-07",
+      "state": "MG",
+      "order_count": 42,
+      "delivered_count": 40,
+      "late_count": 4,
+      "gmv_brl": "4410.00"
+    },
+    {
+      "month": "2025-07",
+      "state": "BA",
+      "order_count": 36,
+      "delivered_count": 34,
+      "late_count": 5,
+      "gmv_brl": "4347.00"
+    },
+    {
+      "month": "2025-07",
+      "state": "UNKNOWN",
+      "order_count": 10,
+      "delivered_count": 9,
+      "late_count": 2,
+      "gmv_brl": "950.00"
+    },
+    {
+      "month": "2025-08",
+      "state": "SP",
+      "order_count": 148,
+      "delivered_count": 146,
+      "late_count": 7,
+      "gmv_brl": "16354.00"
+    },
+    {
+      "month": "2025-08",
+      "state": "RJ",
+      "order_count": 57,
+      "delivered_count": 55,
+      "late_count": 11,
+      "gmv_brl": "7709.25"
+    },
+    {
+      "month": "2025-08",
+      "state": "MG",
+      "order_count": 44,
+      "delivered_count": 42,
+      "late_count": 5,
+      "gmv_brl": "4620.00"
+    },
+    {
+      "month": "2025-08",
+      "state": "BA",
+      "order_count": 39,
+      "delivered_count": 37,
+      "late_count": 6,
+      "gmv_brl": "4709.25"
+    },
+    {
+      "month": "2025-08",
+      "state": "UNKNOWN",
+      "order_count": 11,
+      "delivered_count": 10,
+      "late_count": 3,
+      "gmv_brl": "1045.00"
+    },
+    {
+      "month": "2025-09",
+      "state": "SP",
+      "order_count": 152,
+      "delivered_count": 150,
+      "late_count": 8,
+      "gmv_brl": "16796.00"
+    },
+    {
+      "month": "2025-09",
+      "state": "RJ",
+      "order_count": 58,
+      "delivered_count": 56,
+      "late_count": 8,
+      "gmv_brl": "7844.50"
+    },
+    {
+      "month": "2025-09",
+      "state": "MG",
+      "order_count": 46,
+      "delivered_count": 44,
+      "late_count": 4,
+      "gmv_brl": "4830.00"
+    },
+    {
+      "month": "2025-09",
+      "state": "BA",
+      "order_count": 30,
+      "delivered_count": 28,
+      "late_count": 7,
+      "gmv_brl": "3622.50"
+    },
+    {
+      "month": "2025-09",
+      "state": "UNKNOWN",
+      "order_count": 12,
+      "delivered_count": 11,
+      "late_count": 2,
+      "gmv_brl": "1140.00"
+    },
+    {
+      "month": "2025-10",
+      "state": "SP",
+      "order_count": 156,
+      "delivered_count": 154,
+      "late_count": 6,
+      "gmv_brl": "17238.00"
+    },
+    {
+      "month": "2025-10",
+      "state": "RJ",
+      "order_count": 59,
+      "delivered_count": 57,
+      "late_count": 9,
+      "gmv_brl": "7979.75"
+    },
+    {
+      "month": "2025-10",
+      "state": "MG",
+      "order_count": 48,
+      "delivered_count": 46,
+      "late_count": 5,
+      "gmv_brl": "5040.00"
+    },
+    {
+      "month": "2025-10",
+      "state": "BA",
+      "order_count": 33,
+      "delivered_count": 31,
+      "late_count": 5,
+      "gmv_brl": "3984.75"
+    },
+    {
+      "month": "2025-10",
+      "state": "UNKNOWN",
+      "order_count": 10,
+      "delivered_count": 9,
+      "late_count": 3,
+      "gmv_brl": "950.00"
+    },
+    {
+      "month": "2025-11",
+      "state": "SP",
+      "order_count": 160,
+      "delivered_count": 158,
+      "late_count": 7,
+      "gmv_brl": "17680.00"
+    },
+    {
+      "month": "2025-11",
+      "state": "RJ",
+      "order_count": 60,
+      "delivered_count": 58,
+      "late_count": 10,
+      "gmv_brl": "8115.00"
+    },
+    {
+      "month": "2025-11",
+      "state": "MG",
+      "order_count": 40,
+      "delivered_count": 38,
+      "late_count": 4,
+      "gmv_brl": "4200.00"
+    },
+    {
+      "month": "2025-11",
+      "state": "BA",
+      "order_count": 36,
+      "delivered_count": 34,
+      "late_count": 6,
+      "gmv_brl": "4347.00"
+    },
+    {
+      "month": "2025-11",
+      "state": "UNKNOWN",
+      "order_count": 11,
+      "delivered_count": 10,
+      "late_count": 2,
+      "gmv_brl": "1045.00"
+    },
+    {
+      "month": "2025-12",
+      "state": "SP",
+      "order_count": 164,
+      "delivered_count": 162,
+      "late_count": 8,
+      "gmv_brl": "18122.00"
+    },
+    {
+      "month": "2025-12",
+      "state": "RJ",
+      "order_count": 83,
+      "delivered_count": 81,
+      "late_count": 11,
+      "gmv_brl": "11225.75"
+    },
+    {
+      "month": "2025-12",
+      "state": "MG",
+      "order_count": 42,
+      "delivered_count": 40,
+      "late_count": 5,
+      "gmv_brl": "4410.00"
+    },
+    {
+      "month": "2025-12",
+      "state": "BA",
+      "order_count": 39,
+      "delivered_count": 37,
+      "late_count": 7,
+      "gmv_brl": "4709.25"
+    },
+    {
+      "month": "2025-12",
+      "state": "UNKNOWN",
+      "order_count": 12,
+      "delivered_count": 11,
+      "late_count": 3,
+      "gmv_brl": "1140.00"
+    },
+    {
+      "month": "2026-01",
+      "state": "SP",
+      "order_count": 168,
+      "delivered_count": 166,
+      "late_count": 6,
+      "gmv_brl": "18564.00"
+    },
+    {
+      "month": "2026-01",
+      "state": "RJ",
+      "order_count": 86,
+      "delivered_count": 84,
+      "late_count": 12,
+      "gmv_brl": "11631.50"
+    },
+    {
+      "month": "2026-01",
+      "state": "MG",
+      "order_count": 44,
+      "delivered_count": 42,
+      "late_count": 4,
+      "gmv_brl": "4620.00"
+    },
+    {
+      "month": "2026-01",
+      "state": "BA",
+      "order_count": 30,
+      "delivered_count": 28,
+      "late_count": 5,
+      "gmv_brl": "3622.50"
+    },
+    {
+      "month": "2026-01",
+      "state": "UNKNOWN",
+      "order_count": 10,
+      "delivered_count": 9,
+      "late_count": 2,
+      "gmv_brl": "950.00"
+    },
+    {
+      "month": "2026-02",
+      "state": "SP",
+      "order_count": 172,
+      "delivered_count": 170,
+      "late_count": 7,
+      "gmv_brl": "19006.00"
+    },
+    {
+      "month": "2026-02",
+      "state": "RJ",
+      "order_count": 89,
+      "delivered_count": 87,
+      "late_count": 17,
+      "gmv_brl": "12637.25"
+    },
+    {
+      "month": "2026-02",
+      "state": "MG",
+      "order_count": 46,
+      "delivered_count": 44,
+      "late_count": 5,
+      "gmv_brl": "4830.00"
+    },
+    {
+      "month": "2026-02",
+      "state": "BA",
+      "order_count": 33,
+      "delivered_count": 31,
+      "late_count": 11,
+      "gmv_brl": "3984.75"
+    },
+    {
+      "month": "2026-02",
+      "state": "UNKNOWN",
+      "order_count": 11,
+      "delivered_count": 10,
+      "late_count": 3,
+      "gmv_brl": "1045.00"
+    }
+  ],
+  "monthly_category": [
+    {
+      "month": "2025-01",
+      "category": "bed_bath_table",
+      "order_count": 75,
+      "delivered_count": 73,
+      "late_count": 5,
+      "gmv_brl": "8062.60"
+    },
+    {
+      "month": "2025-01",
+      "category": "health_beauty",
+      "order_count": 62,
+      "delivered_count": 60,
+      "late_count": 4,
+      "gmv_brl": "6334.90"
+    },
+    {
+      "month": "2025-01",
+      "category": "furniture_decor",
+      "order_count": 50,
+      "delivered_count": 48,
+      "late_count": 8,
+      "gmv_brl": "7486.70"
+    },
+    {
+      "month": "2025-01",
+      "category": "computers_accessories",
+      "order_count": 45,
+      "delivered_count": 43,
+      "late_count": 4,
+      "gmv_brl": "4895.15"
+    },
+    {
+      "month": "2025-01",
+      "category": "UNKNOWN",
+      "order_count": 18,
+      "delivered_count": 17,
+      "late_count": 4,
+      "gmv_brl": "2015.65"
+    },
+    {
+      "month": "2025-02",
+      "category": "bed_bath_table",
+      "order_count": 78,
+      "delivered_count": 76,
+      "late_count": 6,
+      "gmv_brl": "8411.06"
+    },
+    {
+      "month": "2025-02",
+      "category": "health_beauty",
+      "order_count": 65,
+      "delivered_count": 63,
+      "late_count": 5,
+      "gmv_brl": "6608.69"
+    },
+    {
+      "month": "2025-02",
+      "category": "furniture_decor",
+      "order_count": 52,
+      "delivered_count": 50,
+      "late_count": 9,
+      "gmv_brl": "7810.27"
+    },
+    {
+      "month": "2025-02",
+      "category": "computers_accessories",
+      "order_count": 46,
+      "delivered_count": 44,
+      "late_count": 5,
+      "gmv_brl": "5106.72"
+    },
+    {
+      "month": "2025-02",
+      "category": "UNKNOWN",
+      "order_count": 20,
+      "delivered_count": 19,
+      "late_count": 5,
+      "gmv_brl": "2102.76"
+    },
+    {
+      "month": "2025-03",
+      "category": "bed_bath_table",
+      "order_count": 81,
+      "delivered_count": 79,
+      "late_count": 6,
+      "gmv_brl": "8759.52"
+    },
+    {
+      "month": "2025-03",
+      "category": "health_beauty",
+      "order_count": 68,
+      "delivered_count": 66,
+      "late_count": 5,
+      "gmv_brl": "6882.48"
+    },
+    {
+      "month": "2025-03",
+      "category": "furniture_decor",
+      "order_count": 54,
+      "delivered_count": 52,
+      "late_count": 9,
+      "gmv_brl": "8133.84"
+    },
+    {
+      "month": "2025-03",
+      "category": "computers_accessories",
+      "order_count": 48,
+      "delivered_count": 46,
+      "late_count": 5,
+      "gmv_brl": "5318.28"
+    },
+    {
+      "month": "2025-03",
+      "category": "UNKNOWN",
+      "order_count": 21,
+      "delivered_count": 20,
+      "late_count": 6,
+      "gmv_brl": "2189.88"
+    },
+    {
+      "month": "2025-04",
+      "category": "bed_bath_table",
+      "order_count": 84,
+      "delivered_count": 82,
+      "late_count": 6,
+      "gmv_brl": "9028.18"
+    },
+    {
+      "month": "2025-04",
+      "category": "health_beauty",
+      "order_count": 70,
+      "delivered_count": 68,
+      "late_count": 5,
+      "gmv_brl": "7093.57"
+    },
+    {
+      "month": "2025-04",
+      "category": "furniture_decor",
+      "order_count": 56,
+      "delivered_count": 54,
+      "late_count": 9,
+      "gmv_brl": "8383.31"
+    },
+    {
+      "month": "2025-04",
+      "category": "computers_accessories",
+      "order_count": 50,
+      "delivered_count": 48,
+      "late_count": 5,
+      "gmv_brl": "5481.40"
+    },
+    {
+      "month": "2025-04",
+      "category": "UNKNOWN",
+      "order_count": 20,
+      "delivered_count": 19,
+      "late_count": 5,
+      "gmv_brl": "2257.04"
+    },
+    {
+      "month": "2025-05",
+      "category": "bed_bath_table",
+      "order_count": 83,
+      "delivered_count": 81,
+      "late_count": 5,
+      "gmv_brl": "8970.92"
+    },
+    {
+      "month": "2025-05",
+      "category": "health_beauty",
+      "order_count": 69,
+      "delivered_count": 67,
+      "late_count": 4,
+      "gmv_brl": "7048.58"
+    },
+    {
+      "month": "2025-05",
+      "category": "furniture_decor",
+      "order_count": 55,
+      "delivered_count": 53,
+      "late_count": 8,
+      "gmv_brl": "8330.14"
+    },
+    {
+      "month": "2025-05",
+      "category": "computers_accessories",
+      "order_count": 50,
+      "delivered_count": 48,
+      "late_count": 4,
+      "gmv_brl": "5446.63"
+    },
+    {
+      "month": "2025-05",
+      "category": "UNKNOWN",
+      "order_count": 22,
+      "delivered_count": 21,
+      "late_count": 6,
+      "gmv_brl": "2242.73"
+    },
+    {
+      "month": "2025-06",
+      "category": "bed_bath_table",
+      "order_count": 84,
+      "delivered_count": 82,
+      "late_count": 7,
+      "gmv_brl": "9025.38"
+    },
+    {
+      "month": "2025-06",
+      "category": "health_beauty",
+      "order_count": 70,
+      "delivered_count": 68,
+      "late_count": 5,
+      "gmv_brl": "7091.37"
+    },
+    {
+      "month": "2025-06",
+      "category": "furniture_decor",
+      "order_count": 56,
+      "delivered_count": 54,
+      "late_count": 10,
+      "gmv_brl": "8380.71"
+    },
+    {
+      "month": "2025-06",
+      "category": "computers_accessories",
+      "order_count": 50,
+      "delivered_count": 48,
+      "late_count": 5,
+      "gmv_brl": "5479.70"
+    },
+    {
+      "month": "2025-06",
+      "category": "UNKNOWN",
+      "order_count": 20,
+      "delivered_count": 19,
+      "late_count": 5,
+      "gmv_brl": "2256.34"
+    },
+    {
+      "month": "2025-07",
+      "category": "bed_bath_table",
+      "order_count": 86,
+      "delivered_count": 84,
+      "late_count": 5,
+      "gmv_brl": "9294.04"
+    },
+    {
+      "month": "2025-07",
+      "category": "health_beauty",
+      "order_count": 72,
+      "delivered_count": 70,
+      "late_count": 4,
+      "gmv_brl": "7302.46"
+    },
+    {
+      "month": "2025-07",
+      "category": "furniture_decor",
+      "order_count": 57,
+      "delivered_count": 55,
+      "late_count": 8,
+      "gmv_brl": "8630.18"
+    },
+    {
+      "month": "2025-07",
+      "category": "computers_accessories",
+      "order_count": 51,
+      "delivered_count": 49,
+      "late_count": 4,
+      "gmv_brl": "5642.81"
+    },
+    {
+      "month": "2025-07",
+      "category": "UNKNOWN",
+      "order_count": 22,
+      "delivered_count": 21,
+      "late_count": 6,
+      "gmv_brl": "2323.51"
+    },
+    {
+      "month": "2025-08",
+      "category": "bed_bath_table",
+      "order_count": 89,
+      "delivered_count": 87,
+      "late_count": 7,
+      "gmv_brl": "9642.50"
+    },
+    {
+      "month": "2025-08",
+      "category": "health_beauty",
+      "order_count": 74,
+      "delivered_count": 72,
+      "late_count": 5,
+      "gmv_brl": "7576.25"
+    },
+    {
+      "month": "2025-08",
+      "category": "furniture_decor",
+      "order_count": 59,
+      "delivered_count": 57,
+      "late_count": 10,
+      "gmv_brl": "8953.75"
+    },
+    {
+      "month": "2025-08",
+      "category": "computers_accessories",
+      "order_count": 53,
+      "delivered_count": 51,
+      "late_count": 5,
+      "gmv_brl": "5854.38"
+    },
+    {
+      "month": "2025-08",
+      "category": "UNKNOWN",
+      "order_count": 24,
+      "delivered_count": 23,
+      "late_count": 5,
+      "gmv_brl": "2410.62"
+    },
+    {
+      "month": "2025-09",
+      "category": "bed_bath_table",
+      "order_count": 89,
+      "delivered_count": 87,
+      "late_count": 6,
+      "gmv_brl": "9585.24"
+    },
+    {
+      "month": "2025-09",
+      "category": "health_beauty",
+      "order_count": 74,
+      "delivered_count": 72,
+      "late_count": 5,
+      "gmv_brl": "7531.26"
+    },
+    {
+      "month": "2025-09",
+      "category": "furniture_decor",
+      "order_count": 59,
+      "delivered_count": 57,
+      "late_count": 9,
+      "gmv_brl": "8900.58"
+    },
+    {
+      "month": "2025-09",
+      "category": "computers_accessories",
+      "order_count": 53,
+      "delivered_count": 51,
+      "late_count": 5,
+      "gmv_brl": "5819.61"
+    },
+    {
+      "month": "2025-09",
+      "category": "UNKNOWN",
+      "order_count": 23,
+      "delivered_count": 22,
+      "late_count": 4,
+      "gmv_brl": "2396.31"
+    },
+    {
+      "month": "2025-10",
+      "category": "bed_bath_table",
+      "order_count": 91,
+      "delivered_count": 89,
+      "late_count": 6,
+      "gmv_brl": "9853.90"
+    },
+    {
+      "month": "2025-10",
+      "category": "health_beauty",
+      "order_count": 76,
+      "delivered_count": 74,
+      "late_count": 5,
+      "gmv_brl": "7742.35"
+    },
+    {
+      "month": "2025-10",
+      "category": "furniture_decor",
+      "order_count": 61,
+      "delivered_count": 59,
+      "late_count": 8,
+      "gmv_brl": "9150.05"
+    },
+    {
+      "month": "2025-10",
+      "category": "computers_accessories",
+      "order_count": 55,
+      "delivered_count": 53,
+      "late_count": 5,
+      "gmv_brl": "5982.72"
+    },
+    {
+      "month": "2025-10",
+      "category": "UNKNOWN",
+      "order_count": 23,
+      "delivered_count": 22,
+      "late_count": 4,
+      "gmv_brl": "2463.48"
+    },
+    {
+      "month": "2025-11",
+      "category": "bed_bath_table",
+      "order_count": 92,
+      "delivered_count": 90,
+      "late_count": 6,
+      "gmv_brl": "9908.36"
+    },
+    {
+      "month": "2025-11",
+      "category": "health_beauty",
+      "order_count": 76,
+      "delivered_count": 74,
+      "late_count": 5,
+      "gmv_brl": "7785.14"
+    },
+    {
+      "month": "2025-11",
+      "category": "furniture_decor",
+      "order_count": 61,
+      "delivered_count": 59,
+      "late_count": 9,
+      "gmv_brl": "9200.62"
+    },
+    {
+      "month": "2025-11",
+      "category": "computers_accessories",
+      "order_count": 55,
+      "delivered_count": 53,
+      "late_count": 5,
+      "gmv_brl": "6015.79"
+    },
+    {
+      "month": "2025-11",
+      "category": "UNKNOWN",
+      "order_count": 23,
+      "delivered_count": 22,
+      "late_count": 4,
+      "gmv_brl": "2477.09"
+    },
+    {
+      "month": "2025-12",
+      "category": "bed_bath_table",
+      "order_count": 102,
+      "delivered_count": 100,
+      "late_count": 7,
+      "gmv_brl": "11089.96"
+    },
+    {
+      "month": "2025-12",
+      "category": "health_beauty",
+      "order_count": 85,
+      "delivered_count": 83,
+      "late_count": 6,
+      "gmv_brl": "8713.54"
+    },
+    {
+      "month": "2025-12",
+      "category": "furniture_decor",
+      "order_count": 68,
+      "delivered_count": 66,
+      "late_count": 10,
+      "gmv_brl": "10297.82"
+    },
+    {
+      "month": "2025-12",
+      "category": "computers_accessories",
+      "order_count": 61,
+      "delivered_count": 59,
+      "late_count": 6,
+      "gmv_brl": "6733.19"
+    },
+    {
+      "month": "2025-12",
+      "category": "UNKNOWN",
+      "order_count": 24,
+      "delivered_count": 23,
+      "late_count": 5,
+      "gmv_brl": "2772.49"
+    },
+    {
+      "month": "2026-01",
+      "category": "bed_bath_table",
+      "order_count": 101,
+      "delivered_count": 99,
+      "late_count": 6,
+      "gmv_brl": "11028.64"
+    },
+    {
+      "month": "2026-01",
+      "category": "health_beauty",
+      "order_count": 84,
+      "delivered_count": 82,
+      "late_count": 5,
+      "gmv_brl": "8665.36"
+    },
+    {
+      "month": "2026-01",
+      "category": "furniture_decor",
+      "order_count": 67,
+      "delivered_count": 65,
+      "late_count": 9,
+      "gmv_brl": "10240.88"
+    },
+    {
+      "month": "2026-01",
+      "category": "computers_accessories",
+      "order_count": 60,
+      "delivered_count": 58,
+      "late_count": 5,
+      "gmv_brl": "6695.96"
+    },
+    {
+      "month": "2026-01",
+      "category": "UNKNOWN",
+      "order_count": 26,
+      "delivered_count": 25,
+      "late_count": 4,
+      "gmv_brl": "2757.16"
+    },
+    {
+      "month": "2026-02",
+      "category": "bed_bath_table",
+      "order_count": 105,
+      "delivered_count": 103,
+      "late_count": 9,
+      "gmv_brl": "11620.84"
+    },
+    {
+      "month": "2026-02",
+      "category": "health_beauty",
+      "order_count": 87,
+      "delivered_count": 85,
+      "late_count": 7,
+      "gmv_brl": "9130.66"
+    },
+    {
+      "month": "2026-02",
+      "category": "furniture_decor",
+      "order_count": 78,
+      "delivered_count": 76,
+      "late_count": 16,
+      "gmv_brl": "10790.78"
+    },
+    {
+      "month": "2026-02",
+      "category": "computers_accessories",
+      "order_count": 63,
+      "delivered_count": 61,
+      "late_count": 7,
+      "gmv_brl": "7055.51"
+    },
+    {
+      "month": "2026-02",
+      "category": "UNKNOWN",
+      "order_count": 18,
+      "delivered_count": 17,
+      "late_count": 4,
+      "gmv_brl": "2905.21"
+    }
+  ]
+}

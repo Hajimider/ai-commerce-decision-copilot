@@ -1,0 +1,91 @@
+version: "1.0.0"
+policy_version: "1.0.0"
+max_month_span: 24
+default_limit: 200
+max_limit: 200
+
+views:
+  sem.v_monthly_state:
+    dimension: state
+    columns:
+      - month
+      - state
+      - order_count
+      - delivered_count
+      - late_count
+      - gmv_brl
+  sem.v_monthly_category:
+    dimension: category
+    columns:
+      - month
+      - category
+      - order_count
+      - delivered_count
+      - late_count
+      - gmv_brl
+
+metrics:
+  - metric_id: order_count
+    display_name: "下单量"
+    definition: "按源数据本地下单时间归属自然月统计的全部订单唯一数量（含未签收与取消订单）。"
+    unit: "count"
+    numerator: "COUNT(DISTINCT order_id)"
+    denominator: null
+    time_key: "month"
+    dimensions: ["state", "category"]
+    views: ["sem.v_monthly_state", "sem.v_monthly_category"]
+    allowed_filters: ["month", "state", "category"]
+    version: "1.0.0"
+    aliases: ["订单数", "下单数", "下单量", "总订单数", "orders", "order count"]
+
+  - metric_id: delivered_count
+    display_name: "可评签收订单数"
+    definition: "截至数据快照已签收且承诺送达日有效、可用于履约时效评估的订单数。"
+    unit: "count"
+    numerator: "SUM(delivered_count)"
+    denominator: null
+    time_key: "month"
+    dimensions: ["state", "category"]
+    views: ["sem.v_monthly_state", "sem.v_monthly_category"]
+    allowed_filters: ["month", "state", "category"]
+    version: "1.0.0"
+    aliases: ["签收数", "签收订单数", "已签收数", "可评订单数", "delivered", "delivered orders"]
+
+  - metric_id: late_count
+    display_name: "迟到订单数"
+    definition: "可评签收订单中实际签收自然日严格晚于承诺送达自然日的订单数。"
+    unit: "count"
+    numerator: "SUM(late_count)"
+    denominator: null
+    time_key: "month"
+    dimensions: ["state", "category"]
+    views: ["sem.v_monthly_state", "sem.v_monthly_category"]
+    allowed_filters: ["month", "state", "category"]
+    version: "1.0.0"
+    aliases: ["迟到数", "延迟订单数", "迟到订单数", "晚点订单数", "late orders", "late count"]
+
+  - metric_id: gmv_brl
+    display_name: "商品交易总额 (GMV)"
+    definition: "全部下单商品价款（price）之和，单位 BRL，不含运费，未扣除取消或退款；缺商品行订单贡献 0。"
+    unit: "BRL"
+    numerator: "SUM(gmv_brl)"
+    denominator: null
+    time_key: "month"
+    dimensions: ["state", "category"]
+    views: ["sem.v_monthly_state", "sem.v_monthly_category"]
+    allowed_filters: ["month", "state", "category"]
+    version: "1.0.0"
+    aliases: ["GMV", "gmv", "商品交易额", "商品交易总额", "成交额", "货值"]
+
+  - metric_id: delay_rate
+    display_name: "履约延迟率"
+    definition: "可评签收订单中实际签收日严格晚于承诺送达日的比例；跨组先分别汇总分子与分母再相除，分母为零返回 null。"
+    unit: "ratio"
+    numerator: "SUM(late_count)"
+    denominator: "NULLIF(SUM(delivered_count), 0)"
+    time_key: "month"
+    dimensions: ["state", "category"]
+    views: ["sem.v_monthly_state", "sem.v_monthly_category"]
+    allowed_filters: ["month", "state", "category"]
+    version: "1.0.0"
+    aliases: ["延迟率", "履约延迟率", "迟到率", "晚点率", "delay rate", "late rate"]

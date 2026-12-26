@@ -1,0 +1,58 @@
+{
+  "snapshot_id": "eval_fixture_zero_denom_v1",
+  "source": "eval_fixture",
+  "as_of": "2026-04-30 23:59:59",
+  "incomplete_months": [],
+  "monthly_state": [
+    {
+      "month": "2026-03",
+      "state": "SP",
+      "order_count": 100,
+      "delivered_count": 90,
+      "late_count": 9,
+      "gmv_brl": "11000.00"
+    },
+    {
+      "month": "2026-03",
+      "state": "PE",
+      "order_count": 15,
+      "delivered_count": 0,
+      "late_count": 0,
+      "gmv_brl": "1800.00"
+    },
+    {
+      "month": "2026-04",
+      "state": "PE",
+      "order_count": 10,
+      "delivered_count": 0,
+      "late_count": 0,
+      "gmv_brl": "1200.00"
+    }
+  ],
+  "monthly_category": [
+    {
+      "month": "2026-03",
+      "category": "health_beauty",
+      "order_count": 100,
+      "delivered_count": 90,
+      "late_count": 9,
+      "gmv_brl": "11000.00"
+    },
+    {
+      "month": "2026-03",
+      "category": "toys",
+      "order_count": 15,
+      "delivered_count": 0,
+      "late_count": 0,
+      "gmv_brl": "1800.00"
+    },
+    {
+      "month": "2026-04",
+      "category": "toys",
+      "order_count": 10,
+      "delivered_count": 0,
+      "late_count": 0,
+      "gmv_brl": "1200.00"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "snapshot_id": "eval_fixture_empty_group_v1",
+  "source": "eval_fixture",
+  "as_of": "2026-03-31 23:59:59",
+  "incomplete_months": [],
+  "monthly_state": [
+    {
+      "month": "2026-01",
+      "state": "SP",
+      "order_count": 100,
+      "delivered_count": 100,
+      "late_count": 5,
+      "gmv_brl": "10000.00"
+    },
+    {
+      "month": "2026-01",
+      "state": "RJ",
+      "order_count": 60,
+      "delivered_count": 60,
+      "late_count": 12,
+      "gmv_brl": "9000.00"
+    },
+    {
+      "month": "2026-01",
+      "state": "MG",
+      "order_count": 40,
+      "delivered_count": 40,
+      "late_count": 4,
+      "gmv_brl": "4000.00"
+    },
+    {
+      "month": "2026-02",
+      "state": "SP",
+      "order_count": 100,
+      "delivered_count": 100,
+      "late_count": 6,
+      "gmv_brl": "10500.00"
+    },
+    {
+      "month": "2026-02",
+      "state": "RJ",
+      "order_count": 70,
+      "delivered_count": 70,
+      "late_count": 21,
+      "gmv_brl": "11200.00"
+    },
+    {
+      "month": "2026-02",
+      "state": "BA",
+      "order_count": 50,
+      "delivered_count": 50,
+      "late_count": 15,
+      "gmv_brl": "6500.00"
+    }
+  ],
+  "monthly_category": [
+    {
+      "month": "2026-01",
+      "category": "bed_bath_table",
+      "order_count": 100,
+      "delivered_count": 100,
+      "late_count": 7,
+      "gmv_brl": "11000.00"
+    },
+    {
+      "month": "2026-01",
+      "category": "furniture_decor",
+      "order_count": 60,
+      "delivered_count": 60,
+      "late_count": 10,
+      "gmv_brl": "8000.00"
+    },
+    {
+      "month": "2026-01",
+      "category": "toys",
+      "order_count": 40,
+      "delivered_count": 40,
+      "late_count": 4,
+      "gmv_brl": "4000.00"
+    },
+    {
+      "month": "2026-02",
+      "category": "bed_bath_table",
+      "order_count": 100,
+      "delivered_count": 100,
+      "late_count": 9,
+      "gmv_brl": "11500.00"
+    },
+    {
+      "month": "2026-02",
+      "category": "furniture_decor",
+      "order_count": 70,
+      "delivered_count": 70,
+      "late_count": 21,
+      "gmv_brl": "10200.00"
+    },
+    {
+      "month": "2026-02",
+      "category": "auto",
+      "order_count": 50,
+      "delivered_count": 50,
+      "late_count": 12,
+      "gmv_brl": "6500.00"
+    }
+  ]
+}

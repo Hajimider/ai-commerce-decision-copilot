@@ -1,0 +1,10 @@
+model,split,roc_auc,pr_auc,brier,n_samples,selected
+logistic_regression,calib,0.563989,0.062775,0.045237,3504,False
+logistic_regression,val,0.732066,0.064642,0.023778,11121,False
+lightgbm,calib,0.525467,0.062213,0.045335,3504,False
+lightgbm,val,0.764546,0.07065,0.023762,11121,False
+xgboost,calib,0.515808,0.053653,0.045373,3504,False
+xgboost,val,0.765232,0.071277,0.023846,11121,True
+logistic_regression,test,0.690566,0.067875,0.034971,18603,False
+lightgbm,test,0.770417,0.105899,0.034334,18603,False
+xgboost,test,0.769589,0.103964,0.034624,18603,True

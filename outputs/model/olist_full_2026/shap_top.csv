@@ -1,0 +1,12 @@
+rank,feature,mean_abs_shap,mean_shap,dominant_direction,base_value
+1,promised_days,0.492461,-0.486664,down,-2.944865
+2,purchase_month,0.424653,-0.424653,down,-2.944865
+3,customer_state,0.28806,-0.072792,down,-2.944865
+4,freight_brl,0.167342,0.000477,up,-2.944865
+5,goods_brl,0.075611,0.00442,up,-2.944865
+6,item_count,0.045421,0.002849,up,-2.944865
+7,primary_seller_state,0.042615,0.002678,up,-2.944865
+8,primary_category,0.039535,-0.006207,down,-2.944865
+9,purchase_weekday,0.024852,-0.024838,down,-2.944865
+10,purchase_hour,0.022854,-0.00832,down,-2.944865
+11,seller_count,0.014758,-0.004617,down,-2.944865
