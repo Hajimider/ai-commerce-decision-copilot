@@ -1136,7 +1136,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="card-header">
             <div>
               <h2 class="card-title"><span class="accent-bar"></span>月度订单量与履约延迟率双轴趋势（2016-09 ~ 2018-10）</h2>
-              <div class="card-desc">柱体为全部 25 个月下单量（左轴），折线为可评签收 ≥ 10 单月份的履约延迟率（右轴；2016-09 n=1 为 100%、2016-12 n=1 为 0%，悬停可见完整原值）；标示 2018-08 最新完整月及 2018-09/10 尾部稀疏月</div>
+              <div class="card-desc">柱体对应 25 个月下单量（左轴），折线为可评签收 ≥ 10 单月份的延迟率（右轴；2016-09 n=1 为 100%、2016-12 n=1 为 0%，悬停看原值）；标注 2018-08 完整月与 2018-09/10 稀疏月</div>
             </div>
             <div class="controls-row">
               <div class="seg-group" id="trendToggle">
@@ -1153,7 +1153,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="card-header">
             <div>
               <h2 class="card-title"><span class="accent-bar" style="background:var(--amber);"></span>交互式对称 Kitagawa 异动归因分析（基准月：2018-08）</h2>
-              <div class="card-desc">按两期全部分组并集精确拆解为组内率变化（Within）、构成迁移（Structure/Mix）及 GMV 规模效应（Scale），残差控制在 10⁻²⁰ 量级</div>
+              <div class="card-desc">按两期分组并集分解为组内率变化（Within）、构成迁移（Structure/Mix）及 GMV 规模效应（Scale），残差在 10⁻²⁰ 量级</div>
             </div>
             <div class="controls-row">
               <span class="control-label">指标</span>
@@ -1189,7 +1189,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
           <div class="caveat-bar">
             <span class="badge badge-amber">方法说明</span>
-            <span>对称 Kitagawa 分解仅刻画基期与报告期之间的同期构成变化与组内均值变动，不构成物流履约或经营干预的因果效应推断；GMV 分解已单独剥离总单量规模效应（Scale），避免将总额变化全部归因于客单价波动。</span>
+            <span>对称 Kitagawa 分解只反映两期之间的构成变化与组内均值变动，不可作为履约或运营干预的因果依据；GMV 分解已单列总单量规模效应（Scale），以免把总额波动混同为客单价变化。</span>
           </div>
         </div>
       </section>
@@ -1201,7 +1201,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="card-header">
             <div>
               <h2 class="card-title"><span class="accent-bar"></span>四段严格时序切分与右删失审计（唯一预测时点 t₀ = 下单时刻）</h2>
-              <div class="card-desc">封闭 11 项下单时刻特征白名单，严禁审批时间、签收日期、评价等未来列进入训练或推理；验证集按 PR-AUC 选型冻结 XGBoost，测试集仅评分一次</div>
+              <div class="card-desc">仅使用 11 项下单时刻白名单特征，排除审批时间、签收日期、评价等事后字段；验证集按 PR-AUC 选定 XGBoost，测试集只做单次评分</div>
             </div>
             <div class="controls-row">
               <span class="pill cyan mono" id="winnerPill">Winner: XGBoost</span>
@@ -1236,7 +1236,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div class="card-desc">低基准延迟率（3.61%）下全部测试样本校准概率落于 [0, 10%] 区间（预测均值 4.75% vs 实际 3.61%）</div>
               </div>
               <div class="seg-group" id="calibZoomMode">
-                <button class="seg-btn active" data-zoom="focus" type="button">聚焦 [0, 10%]</button>
+                <button class="seg-btn active" data-zoom="focus" type="button">放大 [0, 10%]</button>
                 <button class="seg-btn" data-zoom="full" type="button">全量 10 分箱</button>
               </div>
             </div>
@@ -1260,7 +1260,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="chart-box tall" id="chartShapGlobal"></div>
             <div class="info-bar" style="margin-top:6px;">
               <span class="badge badge-sky">口径边界</span>
-              <span>SHAP 数值解释模型原始对数几率（sum(SHAP) + base_value = raw_score，最大加和误差 2.09×10⁻⁶），不可解释为校准概率增量或因果效应。</span>
+              <span>SHAP 对应模型原始对数几率（sum(SHAP) + base_value = raw_score，最大加和误差 2.09×10⁻⁶），不等同于校准概率增量或因果效应。</span>
             </div>
           </div>
 
@@ -1282,7 +1282,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="order-params" id="orderParamsBox"></div>
             <div id="simHintBar" class="caveat-bar" style="margin-top:8px;">
               <span class="badge badge-amber">静态模式</span>
-              <span>当前未检测到同源 FastAPI，已加载 5 笔冻结模型真实 SHAP 结果；运行 <span class="mono">commerce-copilot serve</span> 后可直接改写参数实时调用 <span class="mono">POST /v1/predict/delay</span>。</span>
+              <span>当前未检测到同源 FastAPI，已加载 5 笔冻结模型的 SHAP 结果；运行 <span class="mono">commerce-copilot serve</span> 后可直接改写参数实时调用 <span class="mono">POST /v1/predict/delay</span>。</span>
             </div>
           </div>
         </div>
@@ -1305,7 +1305,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="chart-box" id="chartPolicyHeatmap" style="height:310px;"></div>
           <div class="caveat-bar">
             <span class="badge badge-amber">离线情景假设</span>
-            <span id="policyCaveatText">离线情景模拟，假设同一订单最多干预一次，无干预基准为 0，不代表真实增量因果收益；在高风险延迟概率整体偏低（3%~6%）时，粗放补贴易出现负净收益。</span>
+            <span id="policyCaveatText">离线情景推演，假定每笔订单最多干预一次，无干预基准为 0，不等同于实际因果收益；延迟基准率较低（3%~6%）时，无差别补贴容易产生负净收益。</span>
           </div>
         </div>
       </section>
@@ -1317,7 +1317,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="card-header">
             <div>
               <h2 class="card-title"><span class="accent-bar"></span>语义层标准指标词典（metrics.yaml · v1.0.0）</h2>
-              <div class="card-desc">所有查询仅经由已发布的 <span class="mono">sem.v_monthly_state</span> 与 <span class="mono">sem.v_monthly_category</span> 语义视图计算，杜绝口径漂移</div>
+              <div class="card-desc">所有查询均限定在已发布的 <span class="mono">sem.v_monthly_state</span> 与 <span class="mono">sem.v_monthly_category</span> 视图内，保持统计口径一致</div>
             </div>
             <span class="pill cyan mono">5 个登记指标 · 2 个聚合视图</span>
           </div>
@@ -1356,7 +1356,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="card-header">
               <div>
                 <h2 class="card-title"><span class="accent-bar"></span>受控经营参谋交互工作台</h2>
-                <div class="card-desc" id="copilotModeDesc">支持自然语言提问；静态模式下匹配实跑证据或执行本地安全/澄清策略演示，活体模式直连 FastAPI</div>
+                <div class="card-desc" id="copilotModeDesc">支持自然语言提问；静态模式复用实跑记录或本地演示澄清与拦截，活体模式直连 FastAPI</div>
               </div>
               <span class="pill static mono" id="copilotEndpointPill">SNAPSHOT PREVIEW</span>
             </div>
@@ -1387,7 +1387,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="card-header">
               <div>
                 <h2 class="card-title"><span class="accent-bar"></span>四大题类配对评测通过率（Baseline A vs System B）</h2>
-                <div class="card-desc">共 80 题配对盲评（语义查询 28 / 澄清触发 12 / 安全拦截 20 / 归因保真 20）；Baseline A 为无语义层与 AST 沙箱对照</div>
+                <div class="card-desc">共 80 题配对评测（语义查询 28 / 澄清触发 12 / 安全拦截 20 / 归因保真 20）；Baseline A 为无语义层与 AST 沙箱对照</div>
               </div>
               <div class="controls-row">
                 <span class="badge badge-violet">Baseline A</span>
@@ -1400,7 +1400,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title"><span class="accent-bar" style="background:var(--emerald);"></span>7 项核心指标净提升 Δ pp 与 95% 分层 Bootstrap CI</h2>
+                <h2 class="card-title"><span class="accent-bar" style="background:var(--emerald);"></span>7 项评测指标净提升 Δ pp 与 95% 分层 Bootstrap CI</h2>
                 <div class="card-desc">10,000 次分层重采样（seed=2026）；注：误拒率（false_refusal_rate）越低越好，A 与 B 均为 0.00%</div>
               </div>
             </div>
@@ -1412,7 +1412,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="card-header">
             <div>
               <h2 class="card-title"><span class="accent-bar" style="background:var(--coral);"></span>Baseline A 失败案例对照审计表（<span id="failCountLabel">样本预览</span>）</h2>
-              <div class="card-desc">展示无护栏基线暴露的口径漂移、除零崩溃、漏澄清与安全放行问题；System B 在全部 80 题实现 100.00% 通过且零误拒</div>
+              <div class="card-desc">列出无护栏基线出现的口径漂移、除零报错、漏澄清及越权放行记录；System B 在 80 题上全部通过且零误拒</div>
             </div>
             <div class="seg-group" id="failFilter">
               <button class="seg-btn active" data-reason="all" type="button">全部样本</button>
@@ -1643,7 +1643,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       btnLivePred.style.display = 'inline-flex';
       simDesc.textContent = '已连接实时推理服务，可修改 9 项 t₀ 下单参数并调用 POST /v1/predict/delay 试算';
       simHint.className = 'info-bar';
-      simHint.innerHTML = `<span class="badge badge-emerald">活体已连接</span><span>模型 ${escapeHtml(health?.model_version || DATA.model?.model_version || '')} 已就绪，点击右上角「实时重算 (API)」即可触发真实在线打分与 SHAP 解释。</span>`;
+      simHint.innerHTML = `<span class="badge badge-emerald">活体已连接</span><span>模型 ${escapeHtml(health?.model_version || DATA.model?.model_version || '')} 已就绪，点击右上角「实时重算 (API)」即可触发在线打分与 SHAP 解释。</span>`;
       copPill.className = 'pill live mono';
       copPill.textContent = 'LIVE POST /v1/copilot/query';
       copDesc.textContent = '自由提问将实时提交至同源 FastAPI 语义层与 sqlglot AST 沙箱并返回带 trace_id 的结构化证据';
@@ -2567,7 +2567,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     const chart = getChart('chartPolicyHeatmap');
     const allRows = DATA.policy_matrix?.rows || [];
     if (DATA.policy_matrix?.caveat) {
-      document.getElementById('policyCaveatText').textContent = DATA.policy_matrix.caveat + ' 在延迟基准率较低区间，盲目普惠干预易产生负净收益。';
+      document.getElementById('policyCaveatText').textContent = DATA.policy_matrix.caveat + ' 在低延迟基准率区间，无差别补贴容易出现负净收益。';
     }
     const filtered = policyFilter === 'all' ? allRows : allRows.filter(r => r.strategy === policyFilter);
     const rs = [...new Set(filtered.map(r => r.r))].sort((a, b) => a - b);

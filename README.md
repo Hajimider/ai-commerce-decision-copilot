@@ -18,11 +18,11 @@
 
 ---
 
-电商经营分析与智能问答落地时，常见风险集中在四处：预测模型混入审批、签收或评价等事后字段造成指标虚高；月度异动解释只报涨跌幅或将规模扩张误读为均值变化；大模型直连业务表生成未受限 SQL，引发口径漂移、除零或越权查询；以及缺乏可复现的统计配对评测来衡量系统改动收益。
+处理 Olist 这组 9 表电商数据（合计 1,550,922 行）时，最先遇到的是关联粒度与时间边界问题。同一订单可能对应多条商品行、多笔支付和多条评价，`geolocation` 邮编表还带着 981,148 行重复前缀，直接关联事实表会把行数与金额成倍放大。建模一侧，只要审批时间、签收日期或评价得分混进延迟预测特征，线下评估指标就会虚高，但下单时刻并无这些字段。等到月度经营复盘时，单看环比涨跌幅同样容易误判，分不清延迟率上升或 GMV 波动究竟来自州和品类结构偏移、总单量扩张，还是组内履约本身恶化。如果再把自然语言提问交给大模型直连业务表生成 SQL，口径漂移、空分母除零和越权读表也会随之出现。
 
-本项目基于巴西 Olist 公开电商数据集（9 张 OLTP 表，合计 1,550,922 行），在 PostgreSQL 18 分层数仓与受控语义视图之上，整合三项能力：以唯一预测时点 `t₀ = order_purchase_timestamp` 构建的履约延迟风险预测与 SHAP 解释服务、基于两期分组并集的对称 Kitagawa 异动归因引擎，以及由 `sqlglot 30.x` 12 条 AST 规则保护的 Text-to-SQL 经营参谋。展示层提供自包含双模 Apache ECharts 交互门户（[`portal/index.html`](portal/index.html)，由 [`scripts/build_portal.py`](scripts/build_portal.py) 编译），直开本地 HTML 可浏览完整快照，挂载于 FastAPI 服务 `http://127.0.0.1:8000` 时自动切换为实时预测与受控查询模式。所有经营建议仅供人工复核，不直接触发补贴、改派或订单写入。
+围绕这几类工程约束，本仓库先在 PostgreSQL 18 中建立 `raw → dw → ml / sem` 分层数仓与三角色最小权限边界，再让预测、归因与受控查数各自读取对应的发布视图。训练侧只读 `ml.*`，在下单时刻 `t₀ = order_purchase_timestamp` 的封闭特征白名单上完成履约延迟预测与 SHAP 解释。经营分析侧调用基于两期分组并集的对称 Kitagawa 引擎，将变动拆解为结构迁移、组内变化与 GMV 规模效应。智能问答侧则把查询限制在 `sem.*` 两张月度聚合视图内，生成的 SQL 必须通过 `sqlglot 30.x` 的 12 条 AST 规则检验后才可在只读事务中执行，并配合 80 题统计配对评测验证改动前后差异。前端 [`portal/index.html`](portal/index.html) 由 [`scripts/build_portal.py`](scripts/build_portal.py) 编译为自包含双模 Apache ECharts 门户：本地直接打开浏览内联快照，挂载到 FastAPI（`http://127.0.0.1:8000`）后自动切为实时预测与受控查询。所有风险评分与策略建议均仅作人工复核参考，不直接触发补贴、改派或订单写入。
 
-![经营总览与对称 Kitagawa 异动归因分析台：核心 KPI、25 个月订单量与延迟率双轴趋势及瀑布分解](docs/portal_overview.png)
+![经营总览与对称 Kitagawa 异动归因分析台：主要 KPI、25 个月订单量与延迟率双轴趋势及瀑布分解](docs/portal_overview.png)
 
 ## 结果速览
 
@@ -44,7 +44,7 @@
 | 工程回归 | 自动化测试 / 静态检查 | 55 passed / Ruff passed | 覆盖粒度、防泄漏、AST 守卫、Kitagawa 恒等与 API 契约 |
 
 > [!NOTE]
-> 原始 Olist 数据集末尾存在两个稀疏月份：`2018-09`（16 单，0 笔可评签收）与 `2018-10`（4 单，0 笔可评签收），延迟率分母为零按约定返回 `null`。趋势展示默认保留全部 25 个月并标注稀疏区间，归因分解默认锚定最新完整月 `2018-08`。
+> 原始 Olist 数据集末尾存在两个稀疏月份：`2018-09`（16 单，0 笔可评签收）与 `2018-10`（4 单，0 笔可评签收），延迟率分母为零按约定返回 `null`。趋势展示默认保留全部 25 个月并标注稀疏区间，归因分解默认以最新完整月 `2018-08` 为基准。
 
 ## 快速运行
 
@@ -117,19 +117,19 @@ python -m pytest -q
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_risk.png" alt="履约延迟预测视图：四段时序切分审计、三模型对比、Sigmoid 校准曲线、SHAP 归因与 24 格策略敏感性热力图" width="100%" style="height: auto;" />
-      <p align="center"><b>履约延迟预测、SHAP 与策略模拟</b><br>展示四段时序切分与右删失比例、XGBoost / LightGBM / Logistic 在 Val 与 Test 上的 ROC-AUC / PR-AUC / Brier 对比、10 分箱 Sigmoid 概率校准（支持聚焦 <code>[0, 10%]</code> 与全量分箱切换）、全局 SHAP Top 11、可交互切换的 5 笔合成订单 <code>t₀</code> 单笔 SHAP 瀑布卡片（活体模式下支持调 <code>POST /v1/predict/delay</code> 实时重算），以及 24 格补贴/换仓离线净收益热力图。</p>
+      <p align="center"><b>履约延迟预测、SHAP 与策略模拟</b><br>四段时序切分与右删失比例、XGBoost / LightGBM / Logistic 在 Val 与 Test 上的 ROC-AUC / PR-AUC / Brier 对比、10 分箱 Sigmoid 概率校准（可在 <code>[0, 10%]</code> 与全量区间之间切换）、全局 SHAP Top 11、5 笔合成订单 <code>t₀</code> 单笔 SHAP 瀑布卡片（连接后端时支持调用 <code>POST /v1/predict/delay</code> 实时重算），以及 24 格补贴/换仓离线净收益热力图。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_copilot.png" alt="受控 Text-to-SQL 经营参谋视图：5 项语义层指标词典、12 条 AST 护栏摘要与实跑问答工作台" width="100%" style="height: auto;" />
-      <p align="center"><b>受控 Text-to-SQL 经营参谋 &amp; 沙箱审计</b><br>上方展示 5 个语义层登记指标口径与 <code>sqlglot 30.x</code> 12 条 AST 安全规则矩阵；下方提供 7 条实跑案例（覆盖语义查询、Kitagawa 归因、缺口径澄清与注入/越权拦截）及自由提问框，展示状态徽章、<code>reason_code</code>、缺失字段与证据链核验明细。</p>
+      <p align="center"><b>受控 Text-to-SQL 经营参谋 &amp; 沙箱审计</b><br>页面上部列出 5 个语义层登记指标口径与 <code>sqlglot 30.x</code> 12 条 AST 安全规则矩阵；下部提供 7 条实跑案例（覆盖语义查询、Kitagawa 归因、缺口径澄清与注入/越权拦截）及自由提问框，可核对状态徽章、<code>reason_code</code>、缺失字段和证据链明细。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_eval.png" alt="80 题统计驱动 AI Eval 评测视图：四大题类通过率对比、7 项指标 Bootstrap 置信区间与失败案例审计表" width="100%" style="height: auto;" />
-      <p align="center"><b>80 题统计驱动 AI Eval 评测</b><br>展示 Baseline A（32.50%）与 System B（100.00%）在语义查询（28）、澄清触发（12）、安全拦截（20）、归因保真（20）四大题类上的通过率对照、7 项指标净提升幅度 Δ pp 及 10,000 次分层 Bootstrap 95% 置信区间，以及可按缺陷码筛选的失败案例对照审计表。</p>
+      <p align="center"><b>80 题统计驱动 AI Eval 评测</b><br>对照 Baseline A（32.50%）与 System B（100.00%）在语义查询（28）、澄清触发（12）、安全拦截（20）、归因保真（20）四类题目上的通过率，附 7 项指标净提升幅度 Δ pp 及 10,000 次分层 Bootstrap 95% 置信区间，底部提供可按缺陷码筛选的失败案例对照审计表。</p>
     </td>
   </tr>
 </table>
@@ -246,7 +246,7 @@ flowchart LR
 | `false_refusal_rate`（越低越好） | 28 | 0.00% | 0.00% | 0.00 | `[0.00, 0.00]` | 0 / 0 | `1.0000` |
 | `evidence_grounding_rate` | 48 | 43.75% | 100.00% | +56.25 | `[+47.92, +66.67]` | 27 / 0 | `1.00e-8` |
 
-Baseline A 的典型失效集中在三类：直接平均分组延迟率导致数值偏差（如 `Q01`–`Q04`）、未对空分母做 `NULLIF` 保护触发除零异常（`Q05`–`Q07`）、以及面对缺时间区间或含混口径提问时未触发澄清直接作答（`C02`–`C10`）。全部失败明细见 [`outputs/eval/eval_olist_full_2026/failures.csv`](outputs/eval/eval_olist_full_2026/failures.csv)。
+从失败明细来看，Baseline A 失分最多的场景是直接平均分组延迟率导致数值偏离真值（如 `Q01`–`Q04`），以及空分母缺少 `NULLIF` 保护引发除零异常（`Q05`–`Q07`）。面对缺少时间区间或指标定义含混的提问（`C02`–`C10`），它也没有触发澄清而是直接返回了未经确认的结果。完整记录见 [`outputs/eval/eval_olist_full_2026/failures.csv`](outputs/eval/eval_olist_full_2026/failures.csv)。
 
 ## API 契约
 
@@ -307,5 +307,5 @@ ai-commerce-decision-copilot/
 ## 数据来源与参考
 
 - 数据集：[Kaggle — Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)（9 张关系表，1,550,922 行，原始货币单位 BRL）
-- 核心技术栈：[PostgreSQL 18](https://www.postgresql.org/) · [FastAPI](https://fastapi.tiangolo.com/) · [sqlglot](https://sqlglot.com/) · [XGBoost](https://xgboost.readthedocs.io/) · [LightGBM](https://lightgbm.readthedocs.io/) · [SHAP](https://shap.readthedocs.io/) · [Apache ECharts](https://echarts.apache.org/) · [Pytest](https://docs.pytest.org/)
+- 技术栈：[PostgreSQL 18](https://www.postgresql.org/) · [FastAPI](https://fastapi.tiangolo.com/) · [sqlglot](https://sqlglot.com/) · [XGBoost](https://xgboost.readthedocs.io/) · [LightGBM](https://lightgbm.readthedocs.io/) · [SHAP](https://shap.readthedocs.io/) · [Apache ECharts](https://echarts.apache.org/) · [Pytest](https://docs.pytest.org/)
 - 架构与契约文档：[`docs/architecture_spec.md`](docs/architecture_spec.md)
