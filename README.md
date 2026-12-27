@@ -4,15 +4,16 @@
 
 下单时刻防泄漏风险预测、对称 Kitagawa 异动归因、12 条 AST 沙箱查数与 80 题配对 AI Eval
 
+[![Live Portal](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-222222?logo=githubpages&logoColor=white)](https://hajimider.github.io/ai-commerce-decision-copilot/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-336791?logo=postgresql&logoColor=white)](sql/01_raw.sql)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](src/commerce_copilot/api/main.py)
 [![sqlglot 30.x](https://img.shields.io/badge/sqlglot-30.x%20AST%20Guard-F59E0B)](src/commerce_copilot/semantic/guard.py)
 [![Pytest](https://img.shields.io/badge/Pytest-55%20passed-10B981?logo=pytest&logoColor=white)](tests/)
 [![Ruff](https://img.shields.io/badge/Ruff-checked-261230?logo=ruff&logoColor=white)](pyproject.toml)
-[![Portal](https://img.shields.io/badge/Portal-Apache%20ECharts%205-06B6D4)](portal/index.html)
+[![Portal](https://img.shields.io/badge/Portal-Apache%20ECharts%205-06B6D4)](https://hajimider.github.io/ai-commerce-decision-copilot/)
 
-[结果速览](#结果速览) · [快速运行](#快速运行) · [门户视图](#门户视图) · [架构与分层契约](#架构与分层契约) · [防泄漏特征与时序验证](#防泄漏特征与时序验证) · [12 条 AST 安全护栏](#12-条-ast-安全护栏) · [80 题配对评测](#80-题配对评测) · [API 契约](#api-契约) · [目录结构](#目录结构) · [局限](#局限)
+[在线静态门户](https://hajimider.github.io/ai-commerce-decision-copilot/) · [结果速览](#结果速览) · [快速运行](#快速运行) · [门户视图](#门户视图) · [架构与分层契约](#架构与分层契约) · [防泄漏特征与时序验证](#防泄漏特征与时序验证) · [12 条 AST 安全护栏](#12-条-ast-安全护栏) · [80 题配对评测](#80-题配对评测) · [API 契约](#api-契约) · [目录结构](#目录结构) · [局限](#局限)
 
 </div>
 
@@ -47,6 +48,8 @@
 > 原始 Olist 数据集末尾存在两个稀疏月份：`2018-09`（16 单，0 笔可评签收）与 `2018-10`（4 单，0 笔可评签收），延迟率分母为零按约定返回 `null`。趋势展示默认保留全部 25 个月并标注稀疏区间，归因分解默认以最新完整月 `2018-08` 为基准。
 
 ## 快速运行
+
+在线演示直达：[**https://hajimider.github.io/ai-commerce-decision-copilot/**](https://hajimider.github.io/ai-commerce-decision-copilot/)
 
 仓库已内置聚合快照 [`outputs/portal_snapshot.json`](outputs/portal_snapshot.json) 与编译后的单文件门户 [`portal/index.html`](portal/index.html)。直接用浏览器打开 [`portal/index.html`](portal/index.html) 即可在离线快照模式下交互浏览全部 4 个视图；需要启动 FastAPI 实时接口或重新编译门户时，执行以下命令：
 
