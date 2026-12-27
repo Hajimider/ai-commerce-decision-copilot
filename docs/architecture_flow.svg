@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="title desc">
+  <title id="title">AI 电商履约延迟预测与受控 Text-to-SQL 架构流程</title>
+  <desc id="desc">Olist 9 张只读 CSV（1,550,922 行）经 PostgreSQL 18 分层数仓（raw 到 dw 再到 ml 与 sem）与三角色最小权限隔离后，分别驱动下单时刻防泄漏风险预测与 SHAP、对称 Kitagawa 归因和 sqlglot 30.x 12 条 AST 规则受控查数，经证据核验器与 FastAPI 暴露三态契约，通过 80 题配对 AI Eval 验证，并由双模 Apache ECharts 门户承载。</desc>
+  <defs>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'Noto Sans SC', 'PingFang SC', sans-serif; fill: #0f172a; }
+      .title { font-size: 28px; font-weight: 700; letter-spacing: 0.2px; }
+      .subtitle { font-size: 15px; fill: #475569; }
+      .heading { font-size: 19px; font-weight: 700; fill: #0f172a; }
+      .heading-sm { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .body { font-size: 14px; fill: #475569; }
+      .body-sm { font-size: 12.5px; fill: #64748b; }
+      .body-strong { font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .num { font-size: 16px; font-weight: 700; fill: #0e7490; }
+      .num-amber { font-size: 16px; font-weight: 700; fill: #b45309; }
+      .tag-cyan { font-size: 13px; font-weight: 700; fill: #0e7490; }
+      .tag-amber { font-size: 13px; font-weight: 700; fill: #b45309; }
+      .role-text { font-size: 13px; font-weight: 700; fill: #0e7490; }
+      .chip-cyan-text { font-size: 13px; font-weight: 700; fill: #0e7490; }
+      .chip-amber-text { font-size: 13px; font-weight: 700; fill: #b45309; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .card-accent { fill: #e6f4f8; stroke: #0e7490; stroke-width: 2; }
+      .card-dark { fill: #0f172a; stroke: #0e7490; stroke-width: 1.8; }
+      .arrow { fill: none; stroke: #64748b; stroke-width: 2; stroke-linejoin: round; marker-end: url(#arrow-slate); }
+      .arrow-accent { fill: none; stroke: #0e7490; stroke-width: 2; stroke-linejoin: round; marker-end: url(#arrow-cyan); }
+      .arrow-dash { fill: none; stroke: #d97706; stroke-width: 2; stroke-dasharray: 6 5; stroke-linejoin: round; marker-end: url(#arrow-amber); }
+      .footnote { font-size: 13.5px; fill: #64748b; }
+    </style>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.2 L9 5 L1 8.8 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.2 L9 5 L1 8.8 Z" fill="#0e7490"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.2 L9 5 L1 8.8 Z" fill="#d97706"/>
+    </marker>
+    <clipPath id="clip-03a"><rect x="56" y="388" width="416" height="154" rx="14"/></clipPath>
+    <clipPath id="clip-03b"><rect x="512" y="388" width="416" height="154" rx="14"/></clipPath>
+    <clipPath id="clip-03c"><rect x="968" y="388" width="416" height="154" rx="14"/></clipPath>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1440" height="960" rx="18" fill="#f3f6fa"/>
+
+  <!-- Header -->
+  <rect x="56" y="38" width="5" height="54" rx="2.5" fill="#0e7490"/>
+  <text x="78" y="66" class="title">AI 电商履约延迟预测与受控 Text-to-SQL 架构</text>
+  <text x="78" y="92" class="subtitle">防发散星型数仓 → 三角色最小权限隔离 → 预测 / 归因 / AST 沙箱 → 核验与 80 题配对评测 → 双模交互门户</text>
+  <rect x="1156" y="47" width="228" height="34" rx="17" fill="#e6f4f8" stroke="#0e7490" stroke-width="1.2"/>
+  <text x="1270" y="69" text-anchor="middle" class="tag-cyan">PostgreSQL 18 · v1.0.0</text>
+
+  <!-- Stage 01: Olist 9 CSV -->
+  <rect x="380" y="114" width="680" height="82" rx="14" class="card"/>
+  <text x="406" y="147" class="num">01</text>
+  <text x="440" y="147" class="heading">Olist 9 张只读 CSV · 原始层接入与质检</text>
+  <rect x="918" y="128" width="118" height="24" rx="12" fill="#e6f4f8"/>
+  <text x="977" y="145" text-anchor="middle" class="tag-cyan">1,550,922 行</text>
+  <text x="406" y="176" class="body">raw.* 原行保留与 audit.batch 对账 · geolocation 981,148 行重复邮编仅质检，严禁直连事实表</text>
+
+  <!-- Arrow 01 -> 02 -->
+  <path d="M720 196 V225" class="arrow"/>
+
+  <!-- Stage 02: PG 18 Star Layer (Highlighted Accent Stage) -->
+  <rect x="330" y="228" width="780" height="96" rx="14" class="card-accent"/>
+  <text x="358" y="261" class="num">02</text>
+  <text x="392" y="261" class="heading">PostgreSQL 18 分层数仓（raw → dw → ml / sem）</text>
+  <rect x="942" y="242" width="144" height="24" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="1014" y="259" text-anchor="middle" class="tag-amber">3 角色最小权限</text>
+  <text x="358" y="288" class="body-strong">防发散星型建模：items / payments / reviews 预聚合至订单粒度 → dw.fact_order（99,441 单）</text>
+  <text x="358" y="309" class="body">回收 PUBLIC 权限 · 跨组延迟率严格 SUM(late) / NULLIF(SUM(delivered), 0) · 对账状态 passed</text>
+
+  <!-- Branching Orthogonal Arrows 02 -> 03A / 03B / 03C -->
+  <path d="M330 276 H264 V384" class="arrow-accent"/>
+  <path d="M720 324 V384" class="arrow-accent"/>
+  <path d="M1110 276 H1176 V384" class="arrow-accent"/>
+
+  <!-- Role Pills on Vertical Drops -->
+  <rect x="164" y="336" width="200" height="26" rx="13" fill="#ffffff" stroke="#0e7490" stroke-width="1.2"/>
+  <text x="264" y="354" text-anchor="middle" class="role-text">copilot_train · 仅 ml.*</text>
+
+  <rect x="610" y="336" width="220" height="26" rx="13" fill="#ffffff" stroke="#0e7490" stroke-width="1.2"/>
+  <text x="720" y="354" text-anchor="middle" class="role-text">copilot_attribution · 聚合</text>
+
+  <rect x="1072" y="336" width="208" height="26" rx="13" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/>
+  <text x="1176" y="354" text-anchor="middle" class="tag-amber">copilot_query · 仅 sem.*</text>
+
+  <!-- Stage 03A: Left — Risk Prediction & SHAP -->
+  <g clip-path="url(#clip-03a)">
+    <rect x="56" y="388" width="416" height="154" rx="14" fill="#ffffff"/>
+    <rect x="56" y="388" width="416" height="5" fill="#0e7490"/>
+  </g>
+  <rect x="56" y="388" width="416" height="154" rx="14" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="80" y="421" class="num">03A</text>
+  <text x="124" y="421" class="heading-sm">延迟预测与 SHAP</text>
+  <rect x="358" y="403" width="90" height="22" rx="11" fill="#e6f4f8"/>
+  <text x="403" y="419" text-anchor="middle" class="tag-cyan">t₀ 白名单</text>
+  <text x="80" y="449" class="body">· 仅允许 11 项下单时刻特征，阻断售后/评价泄漏</text>
+  <text x="80" y="473" class="body">· 四段严格时序切分 + Sigmoid 概率校准</text>
+  <text x="80" y="497" class="body">· XGBoost 冻结 · TreeExplainer 原始 log-odds</text>
+  <rect x="80" y="508" width="368" height="24" rx="6" fill="#f1f5f9"/>
+  <text x="264" y="525" text-anchor="middle" class="chip-cyan-text">Test ROC-AUC 0.7696 · PR-AUC 0.1040 · 阈值 5.25%</text>
+
+  <!-- Stage 03B: Center — Symmetric Kitagawa Attribution -->
+  <g clip-path="url(#clip-03b)">
+    <rect x="512" y="388" width="416" height="154" rx="14" fill="#ffffff"/>
+    <rect x="512" y="388" width="416" height="5" fill="#0e7490"/>
+  </g>
+  <rect x="512" y="388" width="416" height="154" rx="14" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="536" y="421" class="num">03B</text>
+  <text x="580" y="421" class="heading-sm">对称 Kitagawa 归因</text>
+  <rect x="814" y="403" width="90" height="22" rx="11" fill="#e6f4f8"/>
+  <text x="859" y="419" text-anchor="middle" class="tag-cyan">精确恒等</text>
+  <text x="536" y="449" class="body">· 基于两期分组并集拆解 Mix 与 Within 效应</text>
+  <text x="536" y="473" class="body">· GMV 分解单列总单量规模效应（Scale）</text>
+  <text x="536" y="497" class="body">· 2018-08 环比 +2.81 pp（SP 贡献 +2.86 pp）</text>
+  <rect x="536" y="508" width="368" height="24" rx="6" fill="#f1f5f9"/>
+  <text x="720" y="525" text-anchor="middle" class="chip-cyan-text">精确加总残差 ≤ 1e-22（延迟率 ~3.0e-29）</text>
+
+  <!-- Stage 03C: Right — sqlglot 30.x 12 AST Rules -->
+  <g clip-path="url(#clip-03c)">
+    <rect x="968" y="388" width="416" height="154" rx="14" fill="#ffffff"/>
+    <rect x="968" y="388" width="416" height="5" fill="#d97706"/>
+  </g>
+  <rect x="968" y="388" width="416" height="154" rx="14" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="992" y="421" class="num-amber">03C</text>
+  <text x="1036" y="421" class="heading-sm">sqlglot 30.x AST 守卫</text>
+  <rect x="1270" y="403" width="90" height="22" rx="11" fill="#fef3c7"/>
+  <text x="1315" y="419" text-anchor="middle" class="tag-amber">12 条规则</text>
+  <text x="992" y="449" class="body">· 仅限 sem.v_monthly_state / category 两视图</text>
+  <text x="992" y="473" class="body">· 禁 DDL/DML、JOIN、CTE、子查询与 * 通配符</text>
+  <text x="992" y="497" class="body">· READ ONLY + search_path + timeout 2s</text>
+  <rect x="992" y="508" width="368" height="24" rx="6" fill="#fffbeb"/>
+  <text x="1176" y="525" text-anchor="middle" class="chip-amber-text">LIMIT ≤ 200 · 规范树等价复验封签</text>
+
+  <!-- Converging Bus Arrows 03A/03B/03C -> 04 -->
+  <path d="M264 542 V559 H480 V571" class="arrow"/>
+  <path d="M720 542 V571" class="arrow"/>
+  <path d="M1176 542 V559 H960 V571" class="arrow"/>
+
+  <!-- Stage 04: Evidence Verifier & FastAPI -->
+  <rect x="330" y="574" width="780" height="94" rx="14" class="card"/>
+  <text x="358" y="607" class="num">04</text>
+  <text x="392" y="607" class="heading">证据核验器 &amp; FastAPI 受控服务层</text>
+  <rect x="884" y="588" width="202" height="24" rx="12" fill="#e6f4f8" stroke="#0e7490" stroke-width="1"/>
+  <text x="985" y="605" text-anchor="middle" class="tag-cyan">answer / clarify / refuse</text>
+  <text x="358" y="635" class="body">强制校验 trace_id · snapshot_id · 证据行键 · Pydantic v2 严格契约（拒绝额外字段与非有限浮点）</text>
+  <text x="358" y="655" class="body-sm">接口：GET /healthz · GET /v1/metrics · POST /v1/predict/delay · /v1/attribution/explain · /v1/copilot/query</text>
+
+  <!-- Arrow 04 -> 05 -->
+  <path d="M720 668 V695" class="arrow"/>
+
+  <!-- Stage 05: 80-Case Paired AI Eval -->
+  <rect x="330" y="698" width="780" height="94" rx="14" class="card"/>
+  <text x="358" y="730" class="num">05</text>
+  <text x="392" y="730" class="heading">80 题配对统计 AI Eval（Baseline A vs System B）</text>
+  <rect x="898" y="711" width="188" height="24" rx="12" fill="#dcfce7" stroke="#059669" stroke-width="1"/>
+  <text x="992" y="728" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#047857">McNemar p &lt; 1e-15</text>
+  <text x="358" y="758" class="body-strong">通过率 32.50% → 100.00%（净提升 +67.50 pp，95% CI [+60.00, +75.00]）</text>
+  <text x="358" y="778" class="body-sm">语义查询 28 · 澄清触发 12 · 安全拦截 20 · 归因保真 20 · 误拒率 0.00% · 10,000 次分层 Bootstrap</text>
+
+  <!-- Arrow 05 -> 06 (Unobstructed vertical arrow with side label) -->
+  <path d="M720 792 V821" class="arrow"/>
+  <text x="706" y="812" text-anchor="end" style="font-size:12px;font-weight:700;fill:#475569">portal_snapshot.json 内联编译</text>
+
+  <!-- Stage 06: Dark Terminal Card — Dual-Mode ECharts Portal -->
+  <rect x="330" y="824" width="780" height="80" rx="14" class="card-dark"/>
+  <text x="358" y="857" style="font-size:16px;font-weight:700;fill:#38bdf8">06</text>
+  <text x="392" y="857" style="font-size:19px;font-weight:700;fill:#ffffff">双模 Apache ECharts 交互门户（portal/index.html）</text>
+  <rect x="938" y="838" width="148" height="24" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+  <text x="1012" y="855" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#bae6fd">4 视图 · 单文件零构建</text>
+  <text x="358" y="885" style="font-size:13.5px;fill:#cbd5e1">离线快照直开浏览总览 / 风险 / 参谋 / 评测四视图 · 探测同源 GET /healthz 后自动切为实时预测与受控查数</text>
+
+  <!-- Right Dashed Live Connection 04 -> 06 -->
+  <path d="M1110 621 H1258 V864 H1113" class="arrow-dash"/>
+  <rect x="1156" y="724" width="204" height="42" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+  <text x="1258" y="742" text-anchor="middle" class="tag-amber">活体模式直连</text>
+  <text x="1258" y="758" text-anchor="middle" style="font-size:12px;fill:#92400e">GET /healthz · POST /v1/*</text>
+
+  <!-- Honest Boundary Footnote -->
+  <text x="56" y="936" class="footnote">边界说明：风险评分、SHAP（原始 log-odds）与 Kitagawa 归因均仅作人工复核参考，不构成因果效应证据；不直接触发补贴、改派或订单写入；2018-09/10 为稀疏月（无签收样本）。</text>
+</svg>

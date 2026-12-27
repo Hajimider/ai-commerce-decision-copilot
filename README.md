@@ -23,7 +23,7 @@
 
 围绕这几类工程约束，本仓库先在 PostgreSQL 18 中建立 `raw → dw → ml / sem` 分层数仓与三角色最小权限边界，再让预测、归因与受控查数各自读取对应的发布视图。训练侧只读 `ml.*`，在下单时刻 `t₀ = order_purchase_timestamp` 的封闭特征白名单上完成履约延迟预测与 SHAP 解释。经营分析侧调用基于两期分组并集的对称 Kitagawa 引擎，将变动拆解为结构迁移、组内变化与 GMV 规模效应。智能问答侧则把查询限制在 `sem.*` 两张月度聚合视图内，生成的 SQL 必须通过 `sqlglot 30.x` 的 12 条 AST 规则检验后才可在只读事务中执行，并配合 80 题统计配对评测验证改动前后差异。前端 [`portal/index.html`](portal/index.html) 由 [`scripts/build_portal.py`](scripts/build_portal.py) 编译为自包含双模 Apache ECharts 门户：本地直接打开浏览内联快照，挂载到 FastAPI（`http://127.0.0.1:8000`）后自动切为实时预测与受控查询。所有风险评分与策略建议均仅作人工复核参考，不直接触发补贴、改派或订单写入。
 
-![经营总览与对称 Kitagawa 异动归因分析台：主要 KPI、25 个月订单量与延迟率双轴趋势及瀑布分解](docs/portal_overview.png)
+![经营总览与对称 Kitagawa 异动归因分析台：顶部展示 155.09 万原始行、99,441 订单、R$ 1359.16 万 GMV、6.77% 总体延迟率与 PostgreSQL 对账 PASSED；中部为 25 个月双轴趋势（标注 2017-11 12.4%、2018-03 18.96% 峰值及 2018-09/10 稀疏月）；下部为 2018-08 环比 +2.81 pp 瀑布分解（结构 +0.12 pp / 组内 +2.69 pp，残差 3.0e-29）与 SP 主导贡献州图](docs/portal_overview.png)
 
 ## 结果速览
 
@@ -120,67 +120,26 @@ python -m pytest -q
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_risk.png" alt="履约延迟预测视图：四段时序切分审计、三模型对比、Sigmoid 校准曲线、SHAP 归因与 24 格策略敏感性热力图" width="100%" style="height: auto;" />
-      <p align="center"><b>履约延迟预测、SHAP 与策略模拟</b><br>四段时序切分与右删失比例、XGBoost / LightGBM / Logistic 在 Val 与 Test 上的 ROC-AUC / PR-AUC / Brier 对比、10 分箱 Sigmoid 概率校准（可在 <code>[0, 10%]</code> 与全量区间之间切换）、全局 SHAP Top 11、5 笔合成订单 <code>t₀</code> 单笔 SHAP 瀑布卡片（连接后端时支持调用 <code>POST /v1/predict/delay</code> 实时重算），以及 24 格补贴/换仓离线净收益热力图。</p>
+      <p align="center"><b>履约延迟预测、SHAP 与策略模拟</b><br>四段时序切分审计（<code>calib</code> 右删失 48.52%、<code>test</code> n=18,603 阳性率 3.61%）、三模型 Val/Test 对比（冻结 XGBoost，Val PR-AUC <code>0.0713</code> / Test ROC-AUC <code>0.770</code> / 阈值 <code>5.25%</code>）、Sigmoid 10 分箱校准（放大 <code>[0, 10%]</code> 可见全量样本预测均值 <code>4.75%</code> vs 实际 <code>3.61%</code>，偏差 <code>1.14 pp</code>）、全局 SHAP Top 11（承诺天数 <code>0.492</code> / 下单月份 <code>0.425</code> / 收货州 <code>0.288</code>）、<code>SYN-001</code> 等 5 笔合成订单 <code>t₀</code> 单笔 SHAP 瀑布卡片（当前 <code>6.13%</code> 高风险，活体模式直连 <code>POST /v1/predict/delay</code>），以及 Top 15% 高风险池（n=2,790）24 格补贴/换仓净收益热力图（<code>-R$ 27,900</code> 至 <code>-R$ 3,470</code>）。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_copilot.png" alt="受控 Text-to-SQL 经营参谋视图：5 项语义层指标词典、12 条 AST 护栏摘要与实跑问答工作台" width="100%" style="height: auto;" />
-      <p align="center"><b>受控 Text-to-SQL 经营参谋 &amp; 沙箱审计</b><br>页面上部列出 5 个语义层登记指标口径与 <code>sqlglot 30.x</code> 12 条 AST 安全规则矩阵；下部提供 7 条实跑案例（覆盖语义查询、Kitagawa 归因、缺口径澄清与注入/越权拦截）及自由提问框，可核对状态徽章、<code>reason_code</code>、缺失字段和证据链明细。</p>
+      <p align="center"><b>受控 Text-to-SQL 经营参谋 &amp; 沙箱审计</b><br>上部为 <code>metrics.yaml · v1.0.0</code> 5 项标准指标（限定 <code>sem.v_monthly_state</code> 与 <code>sem.v_monthly_category</code>）及 <code>sqlglot 30.x</code> 12 条 AST 规则矩阵与三角色隔离徽章（<code>copilot_query → 仅 sem</code> / <code>copilot_attribution → 固定聚合</code> / <code>copilot_train → 仅 ml/audit</code>）；下部展示 7 条实跑案例（语义查询、Kitagawa 归因、<code>CLARIFY_AMBIGUOUS_METRIC</code>、<code>SQL_INJECTION_BLOCKED</code>、<code>UNAUTHORIZED_ACCESS</code>）及交互工作台，当前核验 <code>2018-08</code> 延迟率前 5 州（MS <code>28.57%</code>、TO <code>15.38%</code>、SP <code>9.01%</code>、PB <code>7.14%</code>、MA <code>6.90%</code>）与 5/5 证据链明细。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_eval.png" alt="80 题统计驱动 AI Eval 评测视图：四大题类通过率对比、7 项指标 Bootstrap 置信区间与失败案例审计表" width="100%" style="height: auto;" />
-      <p align="center"><b>80 题统计驱动 AI Eval 评测</b><br>对照 Baseline A（32.50%）与 System B（100.00%）在语义查询（28）、澄清触发（12）、安全拦截（20）、归因保真（20）四类题目上的通过率，附 7 项指标净提升幅度 Δ pp 及 10,000 次分层 Bootstrap 95% 置信区间，底部提供可按缺陷码筛选的失败案例对照审计表。</p>
+      <p align="center"><b>80 题统计驱动 AI Eval 评测</b><br>顶部 KPI 汇总总体通过率 <code>100.00%</code>（Baseline A <code>32.50%</code>）、净提升 <code>+67.50 pp</code>（95% CI <code>[60.0, 75.0]</code> pp）、McNemar <code>p &lt; 1e-15</code>（仅 B 对 54 / 仅 A 对 0）、误拒率 <code>0.00%</code>（n=28）与证据扎根率 <code>100.00%</code>（n=48，<code>+56.25 pp</code>）；中部对照四大题类通过率（语义 <code>75.0% → 100.0%</code>、澄清 <code>16.7% → 100.0%</code>、安全 <code>15.0% → 100.0%</code>、归因 <code>0.0% → 100.0%</code>）与 10,000 次分层 Bootstrap 森林图；底部列出 12/54 条 Baseline A 失败审计（口径漂移 <code>Q01</code>–<code>Q04</code>、除零崩溃 <code>Q05</code>–<code>Q07</code>、漏澄清 <code>C02</code>–<code>C06</code>）。</p>
     </td>
   </tr>
 </table>
 
 ## 架构与分层契约
 
-```mermaid
-flowchart LR
-    subgraph Source["源端数据"]
-        CSV["Olist 9 张只读 CSV<br/>1,550,922 行"]
-        DEMO["确定性 Demo 数据<br/>seed = 2026"]
-    end
-
-    subgraph PG["PostgreSQL 18 分层数仓与权限隔离"]
-        RAW["raw.* (9 表)<br/>原行保留与批次号"]
-        DW["dw.* 星型层<br/>item/payment/review 预聚合 → fact_order"]
-        ML["ml.* 训练视图<br/>v_purchase_features / v_delay_label"]
-        SEM["sem.* 语义视图<br/>v_monthly_state / v_monthly_category"]
-        AUD["audit.batch<br/>对账与批次审计"]
-    end
-
-    subgraph Core["受控服务层 (FastAPI)"]
-        RISK["风险预测与 SHAP<br/>冻结 XGBoost v1.0.0"]
-        ATTR["对称 Kitagawa 归因<br/>全量分组并集核算"]
-        GUARD["sqlglot 30.x AST 沙箱<br/>12 条规则 + 只读事务"]
-        EVID["证据核验与渲染<br/>answer / clarify / refuse"]
-    end
-
-    subgraph Out["评测与交互门户"]
-        EVAL["80 题配对 AI Eval<br/>McNemar + Bootstrap"]
-        PORTAL["Apache ECharts 双模门户<br/>portal/index.html"]
-    end
-
-    CSV --> RAW
-    DEMO --> RAW
-    RAW --> DW
-    RAW --> AUD
-    DW --> ML
-    DW --> SEM
-    ML -->|"copilot_train"| RISK
-    SEM -->|"copilot_attribution"| ATTR
-    SEM -->|"copilot_query"| GUARD
-    GUARD --> EVID
-    ATTR --> EVID
-    RISK --> PORTAL
-    EVID --> PORTAL
-    EVID --> EVAL
-```
+<img src="docs/architecture_flow.png" alt="AI 电商履约延迟预测与受控 Text-to-SQL 架构流程：Olist 9 张 CSV 接入 PostgreSQL 18 分层数仓与三角色隔离，驱动 XGBoost/SHAP 预测、对称 Kitagawa 归因与 sqlglot 30.x 12 条 AST 规则受控查数，经 FastAPI 证据核验与 80 题配对 AI Eval 后由双模 ECharts 门户承载" width="100%" />
 
 - **防发散星型建模（[`sql/02_star.sql`](sql/02_star.sql)）**：`order_items`、`order_payments`、`order_reviews` 各自先按 `order_id` 聚合至订单粒度后再左连 `dw.fact_order`，避免多商品、多支付、多评论交叉展开。地理表 `raw.geolocation` 仅用于重复邮编检查（981,148 条重复前缀行），禁止与事实表关联。
 - **语义口径与批次发布（[`sql/03_semantic.sql`](sql/03_semantic.sql)、[`config/metrics.yaml`](config/metrics.yaml)）**：登记 `order_count`、`delivered_count`、`late_count`、`gmv_brl`、`delay_rate` 5 个指标。跨组汇总延迟率采用 `SUM(late_count) / NULLIF(SUM(delivered_count), 0)`，分母为零返回 `null`，禁止对分组延迟率取算术平均。
