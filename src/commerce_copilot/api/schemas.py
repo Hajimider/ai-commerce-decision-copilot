@@ -55,15 +55,27 @@ class MetricPage(ResponseEnvelope):
 
 
 class DelayRequest(StrictModel):
-    order_purchase_timestamp: datetime
-    customer_state: str = Field(..., min_length=1, max_length=16)
-    primary_seller_state: str = Field(..., min_length=1, max_length=16)
-    primary_category: str = Field(..., min_length=1, max_length=128)
-    item_count: int = Field(..., ge=1)
-    seller_count: int = Field(..., ge=1)
-    goods_brl: Decimal = Field(..., ge=Decimal("0"))
-    freight_brl: Decimal = Field(..., ge=Decimal("0"))
-    promised_days: int | None = Field(default=None, ge=0)
+    order_purchase_timestamp: datetime = Field(
+        ..., description="Order purchase timestamp at t0 (ISO-8601)."
+    )
+    customer_state: str = Field(
+        ..., min_length=1, max_length=16, description="2-letter customer state code (e.g. SP, RJ)."
+    )
+    primary_seller_state: str = Field(
+        ..., min_length=1, max_length=16, description="2-letter primary seller state code."
+    )
+    primary_category: str = Field(
+        ..., min_length=1, max_length=128, description="Primary product category slug."
+    )
+    item_count: int = Field(..., ge=1, description="Number of items in the order (>= 1).")
+    seller_count: int = Field(
+        ..., ge=1, description="Number of distinct sellers (1 <= seller_count <= item_count)."
+    )
+    goods_brl: Decimal = Field(..., ge=Decimal("0"), description="Total goods value in BRL.")
+    freight_brl: Decimal = Field(..., ge=Decimal("0"), description="Total freight value in BRL.")
+    promised_days: int | None = Field(
+        default=None, ge=0, description="Optional promised delivery days at purchase time."
+    )
 
     @field_validator("goods_brl", "freight_brl")
     @classmethod
@@ -109,11 +121,19 @@ class DelayResult(ResponseEnvelope):
 
 
 class AttributionRequest(StrictModel):
-    metric: Literal["delay_rate", "gmv_brl"]
-    dimension: Literal["state", "category"]
-    month: str
-    comparison: Literal["mom", "yoy"]
-    top_k: int = Field(default=8, ge=1, le=20)
+    metric: Literal["delay_rate", "gmv_brl"] = Field(
+        ..., description="Governed metric for Kitagawa decomposition: 'delay_rate' or 'gmv_brl'."
+    )
+    dimension: Literal["state", "category"] = Field(
+        ..., description="Grouping dimension: 'state' (按州) or 'category' (按品类)."
+    )
+    month: str = Field(..., description="Target/current month in YYYY-MM format (e.g. '2026-02').")
+    comparison: Literal["mom", "yoy"] = Field(
+        ..., description="Comparison period: 'mom' (环比/上月) or 'yoy' (同比/上年同月)."
+    )
+    top_k: int = Field(
+        default=8, ge=1, le=20, description="Maximum number of top contributors to show (default 8)."
+    )
 
     @field_validator("month")
     @classmethod
@@ -144,13 +164,51 @@ class AttributionResult(ResponseEnvelope):
 
 
 class QueryIntent(StrictModel):
-    metric: Literal["order_count", "delivered_count", "late_count", "gmv_brl", "delay_rate"]
-    dimension: Literal["state", "category"] | None = None
-    start_month: str
-    end_month: str
-    filter_value: str | None = Field(default=None, max_length=128)
-    sort: Literal["month_asc", "value_desc"] = "month_asc"
-    limit: int = Field(default=200, ge=1, le=200)
+    metric: Literal["order_count", "delivered_count", "late_count", "gmv_brl", "delay_rate"] = Field(
+        ...,
+        description=(
+            "Governed metric ID: order_count, delivered_count, late_count, gmv_brl, or delay_rate."
+        ),
+    )
+    dimension: Literal["state", "category"] | None = Field(
+        default=None,
+        description=(
+            "Optional breakdown/filter dimension ('state' or 'category'). "
+            "Use null for platform-wide totals; set when grouping by state/category OR filtering a specific state/category."
+        ),
+    )
+    start_month: str = Field(
+        ..., description="Inclusive start month in YYYY-MM format (e.g. '2026-02')."
+    )
+    end_month: str = Field(
+        ...,
+        description=(
+            "Exclusive upper-bound month in YYYY-MM format (half-open interval [start_month, end_month)). "
+            "Must be strictly after start_month. Example: single month '2026-02' -> end_month='2026-03'; "
+            "'2026-01' to '2026-02' inclusive -> start_month='2026-01', end_month='2026-03'."
+        ),
+    )
+    filter_value: str | None = Field(
+        default=None,
+        max_length=128,
+        description=(
+            "Optional exact filter value for the chosen dimension (e.g. state code 'SP'/'RJ'/'PE'/'MG' "
+            "or category slug 'furniture_decor'/'health_beauty'/'toys'). Requires dimension to be non-null."
+        ),
+    )
+    sort: Literal["month_asc", "value_desc"] = Field(
+        default="month_asc",
+        description=(
+            "Sort order: 'month_asc' for chronological/default listing; "
+            "'value_desc' when user requests ranking/top-N/highest/descending (排名前N/降序/最高)."
+        ),
+    )
+    limit: int = Field(
+        default=200,
+        ge=1,
+        le=200,
+        description="Maximum rows to return (1..200). Set to N when user asks for top N (前N), else 200.",
+    )
 
     @field_validator("start_month", "end_month")
     @classmethod

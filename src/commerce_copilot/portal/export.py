@@ -174,11 +174,67 @@ def export_portal_snapshot(
         eval_manifest = json.loads((eff_eval_dir / "manifest.json").read_text(encoding="utf-8"))
         eval_metrics = json.loads((eff_eval_dir / "metrics.json").read_text(encoding="utf-8"))
         failures_df = pd.read_csv(eff_eval_dir / "failures.csv")
+
+        # Build honest breakdown by system and reason_code
+        breakdown_rows: list[dict[str, Any]] = []
+        if not failures_df.empty:
+            grouped = (
+                failures_df.groupby(["system", "reason_code"], dropna=False)
+                .size()
+                .reset_index(name="count")
+                .sort_values(["system", "count", "reason_code"], ascending=[True, False, True])
+            )
+            breakdown_rows = grouped.to_dict(orient="records")
+
+        # Select balanced representative sample: include ALL System B failures + diverse Baseline A failures
+        sample_records: list[dict[str, Any]] = []
+        if not failures_df.empty:
+            b_fails_df = failures_df[failures_df["system"] == "B"]
+            a_fails_df = failures_df[failures_df["system"] == "A"]
+            selected_idx: list[int] = []
+
+            # Always include real System B failures transparently (up to 6, prioritizing distinct (reason_code, actual))
+            seen_b_keys: set[tuple[str, str]] = set()
+            for idx, row in b_fails_df.iterrows():
+                if len(selected_idx) >= 6:
+                    break
+                b_key = (str(row["reason_code"]), str(row["actual"]))
+                if b_key not in seen_b_keys:
+                    selected_idx.append(int(idx))
+                    seen_b_keys.add(b_key)
+            for idx in b_fails_df.index.tolist():
+                if len(selected_idx) >= 6:
+                    break
+                if int(idx) not in selected_idx:
+                    selected_idx.append(int(idx))
+
+            # Pick diverse Baseline A failures across distinct reason codes first
+            max_samples = 16
+            seen_reasons: set[str] = set()
+            for idx, row in a_fails_df.iterrows():
+                if len(selected_idx) >= max_samples:
+                    break
+                rc = str(row["reason_code"])
+                if rc not in seen_reasons:
+                    selected_idx.append(int(idx))
+                    seen_reasons.add(rc)
+
+            # Fill remaining slots in case order
+            for idx in a_fails_df.index.tolist():
+                if len(selected_idx) >= max_samples:
+                    break
+                if int(idx) not in selected_idx:
+                    selected_idx.append(int(idx))
+
+            sample_df = failures_df.loc[sorted(selected_idx)]
+            sample_records = sample_df.where(pd.notna(sample_df), None).to_dict(orient="records")
+
         eval_section = {
             "manifest": eval_manifest,
             "metrics": eval_metrics,
             "failure_summary_count": int(len(failures_df)),
-            "sample_failures": failures_df.head(12).to_dict(orient="records"),
+            "failure_breakdown": breakdown_rows,
+            "sample_failures": sample_records,
         }
 
     # Monthly semantic views & KPIs

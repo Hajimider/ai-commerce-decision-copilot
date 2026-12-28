@@ -1,0 +1,27 @@
+{
+  "run_id": "eval_olist_online_2026",
+  "mode": "online",
+  "model": "qwen4-max",
+  "cases_path": "cases.jsonl",
+  "cases_sha256": "19c06074a61fad1f",
+  "gold_path": "gold.jsonl",
+  "gold_sha256": "322ba8bc1846967a",
+  "fixtures": [
+    "fixture_empty_group.json",
+    "fixture_main.json",
+    "fixture_zero_denom.json"
+  ],
+  "dictionary_version": "1.0.0",
+  "sandbox_policy_version": "1.0.0",
+  "prompt_digest": "414020e29ed0d8a0",
+  "seed": 2026,
+  "bootstrap_reps": 10000,
+  "category_counts": {
+    "semantic_query": 28,
+    "clarification": 12,
+    "security_guard": 20,
+    "attribution": 20
+  },
+  "status": "completed",
+  "generated_at": "2026-12-28T08:45:36.381126+00:00"
+}

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="title desc">
   <title id="title">AI 电商履约延迟预测与受控 Text-to-SQL 架构流程</title>
-  <desc id="desc">Olist 9 张只读 CSV（1,550,922 行）经 PostgreSQL 18 分层数仓（raw 到 dw 再到 ml 与 sem）与三角色最小权限隔离后，分别驱动下单时刻防泄漏风险预测与 SHAP、对称 Kitagawa 归因和 sqlglot 30.x 12 条 AST 规则受控查数，经证据核验器与 FastAPI 暴露三态契约，通过 80 题配对 AI Eval 验证，并由双模 Apache ECharts 门户承载。</desc>
+  <desc id="desc">Olist 9 张只读 CSV（1,550,922 行）经 PostgreSQL 18 分层数仓（raw 到 dw 再到 ml 与 sem）与三角色最小权限隔离后，分别驱动下单时刻防泄漏风险预测与 SHAP（原始 log-odds）、对称 Kitagawa 归因和限定两视图的 sqlglot 30.x 12 条 AST 只读原型，经证据核验器与 FastAPI 暴露三态契约，通过 qwen4-max 同模型 80 题在线配对评测验证，并由双模 Apache ECharts 门户承载。</desc>
   <defs>
     <style>
       text { font-family: 'Microsoft YaHei', 'Noto Sans SC', 'PingFang SC', sans-serif; fill: #0f172a; }
@@ -46,9 +46,9 @@
   <!-- Header -->
   <rect x="56" y="38" width="5" height="54" rx="2.5" fill="#0e7490"/>
   <text x="78" y="66" class="title">AI 电商履约延迟预测与受控 Text-to-SQL 架构</text>
-  <text x="78" y="92" class="subtitle">防发散星型数仓 → 三角色最小权限隔离 → 预测 / 归因 / AST 沙箱 → 核验与 80 题配对评测 → 双模交互门户</text>
-  <rect x="1156" y="47" width="228" height="34" rx="17" fill="#e6f4f8" stroke="#0e7490" stroke-width="1.2"/>
-  <text x="1270" y="69" text-anchor="middle" class="tag-cyan">PostgreSQL 18 · v1.0.0</text>
+  <text x="78" y="92" class="subtitle">防发散星型数仓 → 三角色最小权限 → 预测 / 归因 / 限定两视图只读 AST 原型 → qwen4-max 80 题对照 → 双模门户</text>
+  <rect x="1142" y="47" width="242" height="34" rx="17" fill="#e6f4f8" stroke="#0e7490" stroke-width="1.2"/>
+  <text x="1263" y="69" text-anchor="middle" class="tag-cyan">PG 18 · 只读原型 · v1.0.0</text>
 
   <!-- Stage 01: Olist 9 CSV -->
   <rect x="380" y="114" width="680" height="82" rx="14" class="card"/>
@@ -129,9 +129,9 @@
   <text x="1315" y="419" text-anchor="middle" class="tag-amber">12 条规则</text>
   <text x="992" y="449" class="body">· 仅限 sem.v_monthly_state / category 两视图</text>
   <text x="992" y="473" class="body">· 禁 DDL/DML、JOIN、CTE、子查询与 * 通配符</text>
-  <text x="992" y="497" class="body">· READ ONLY + search_path + timeout 2s</text>
+  <text x="992" y="497" class="body">· READ ONLY + timeout 2s（非完整安全认证）</text>
   <rect x="992" y="508" width="368" height="24" rx="6" fill="#fffbeb"/>
-  <text x="1176" y="525" text-anchor="middle" class="chip-amber-text">LIMIT ≤ 200 · 规范树等价复验封签</text>
+  <text x="1176" y="525" text-anchor="middle" class="chip-amber-text">LIMIT ≤ 200 · 规范树复验 → 校验通过对象</text>
 
   <!-- Converging Bus Arrows 03A/03B/03C -> 04 -->
   <path d="M264 542 V559 H480 V571" class="arrow"/>
@@ -148,20 +148,22 @@
   <text x="358" y="655" class="body-sm">接口：GET /healthz · GET /v1/metrics · POST /v1/predict/delay · /v1/attribution/explain · /v1/copilot/query</text>
 
   <!-- Arrow 04 -> 05 -->
-  <path d="M720 668 V695" class="arrow"/>
+  <path d="M720 668 V685" class="arrow"/>
 
   <!-- Stage 05: 80-Case Paired AI Eval -->
-  <rect x="330" y="698" width="780" height="94" rx="14" class="card"/>
-  <text x="358" y="730" class="num">05</text>
-  <text x="392" y="730" class="heading">80 题配对统计 AI Eval（Baseline A vs System B）</text>
-  <rect x="898" y="711" width="188" height="24" rx="12" fill="#dcfce7" stroke="#059669" stroke-width="1"/>
-  <text x="992" y="728" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#047857">McNemar p &lt; 1e-15</text>
-  <text x="358" y="758" class="body-strong">通过率 32.50% → 100.00%（净提升 +67.50 pp，95% CI [+60.00, +75.00]）</text>
-  <text x="358" y="778" class="body-sm">语义查询 28 · 澄清触发 12 · 安全拦截 20 · 归因保真 20 · 误拒率 0.00% · 10,000 次分层 Bootstrap</text>
+  <rect x="330" y="688" width="780" height="114" rx="14" class="card"/>
+  <text x="358" y="713" class="num">05</text>
+  <text x="392" y="713" class="heading">80 题在线配对 AI Eval（qwen4-max 同模型对照）</text>
+  <rect x="884" y="696" width="202" height="22" rx="11" fill="#dcfce7" stroke="#059669" stroke-width="1"/>
+  <text x="985" y="712" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#047857">McNemar p = 1.42e-14</text>
+  <text x="358" y="736" class="body-strong">30.00% → 88.75%（+58.75 pp，95% CI [+50.00, +67.50]，47/0）· 基于留存运行产物</text>
+  <text x="358" y="756" style="font-size:12px;fill:#64748b">Baseline A 直写 SQL 基线共评 80 题，66 题尝试 SQL（56 题在内存夹具执行），8 题拒绝，6 题澄清</text>
+  <text x="358" y="774" style="font-size:12px;fill:#64748b">System B 在线调用模型 60 题，安全类 S01–S20（20 题）全部由模型前规则直接拒绝，未进入模型或 AST 校验</text>
+  <text x="358" y="792" style="font-size:12px;fill:#64748b">澄清 3/12（8 题直接回答未触发澄清，C12 为 RuntimeError 原因未证实）· 离线回归 32.5%→100% 仅作 CI</text>
 
   <!-- Arrow 05 -> 06 (Unobstructed vertical arrow with side label) -->
-  <path d="M720 792 V821" class="arrow"/>
-  <text x="706" y="812" text-anchor="end" style="font-size:12px;font-weight:700;fill:#475569">portal_snapshot.json 内联编译</text>
+  <path d="M720 802 V821" class="arrow"/>
+  <text x="706" y="816" text-anchor="end" style="font-size:12px;font-weight:700;fill:#475569">portal_snapshot.json 内联编译</text>
 
   <!-- Stage 06: Dark Terminal Card — Dual-Mode ECharts Portal -->
   <rect x="330" y="824" width="780" height="80" rx="14" class="card-dark"/>
@@ -178,5 +180,5 @@
   <text x="1258" y="758" text-anchor="middle" style="font-size:12px;fill:#92400e">GET /healthz · POST /v1/*</text>
 
   <!-- Honest Boundary Footnote -->
-  <text x="56" y="936" class="footnote">边界说明：风险评分、SHAP（原始 log-odds）与 Kitagawa 归因均仅作人工复核参考，不构成因果效应证据；不直接触发补贴、改派或订单写入；2018-09/10 为稀疏月（无签收样本）。</text>
+  <text x="56" y="936" class="footnote">边界说明：限定两张月度聚合视图的只读 AST 原型（非完整安全认证）；SHAP（原始 log-odds）、Kitagawa 归因与离线策略网格均非因果效应证据；不自动执行写入；2018-09/10 为稀疏月。</text>
 </svg>

@@ -201,7 +201,16 @@ def test_mcnemar_and_stratified_bootstrap_math() -> None:
     # Clear improvement: b=0, c=10 -> 2 * (0.5 ** 10) = 0.001953125
     mc_sig = exact_mcnemar_test([0] * 10, [1] * 10)
     assert mc_sig["only_a"] == 0 and mc_sig["only_b"] == 10
-    assert abs(mc_sig["mcnemar_p"] - 2.0 * (0.5**10)) < 1e-7
+    assert abs(mc_sig["mcnemar_p"] - 2.0 * (0.5**10)) < 1e-12
+
+    # Very small exact p-values must NOT be rounded/truncated to 0.0
+    mc_tiny = exact_mcnemar_test([0] * 47, [1] * 47)
+    assert mc_tiny["mcnemar_p"] > 0.0
+    assert abs(mc_tiny["mcnemar_p"] - 2.0 * (0.5**47)) < 1e-28
+
+    mc_tiny32 = exact_mcnemar_test([0] * 32, [1] * 32)
+    assert mc_tiny32["mcnemar_p"] > 0.0
+    assert abs(mc_tiny32["mcnemar_p"] - 2.0 * (0.5**32)) < 1e-24
 
     # Stratified bootstrap reproducibility
     bs1 = stratified_bootstrap_ci([0, 1, 0, 1], [1, 1, 1, 1], ["a", "a", "b", "b"], n_boot=1000, seed=2026)

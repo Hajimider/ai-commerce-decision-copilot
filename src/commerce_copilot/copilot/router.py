@@ -265,12 +265,87 @@ def _render_delay_summary(envelope: ToolEnvelope) -> str:
     )
 
 
+def _extract_json_object(text: str) -> dict[str, Any] | None:
+    """Extract the first JSON object from plain text or markdown fenced blocks."""
+    cleaned = text.strip()
+    if not cleaned:
+        return None
+    try:
+        parsed = json.loads(cleaned)
+        if isinstance(parsed, dict):
+            return parsed
+    except Exception:
+        pass
+
+    fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL | re.IGNORECASE)
+    if fence_match:
+        try:
+            parsed = json.loads(fence_match.group(1))
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            pass
+
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end > start:
+        try:
+            parsed = json.loads(cleaned[start : end + 1])
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            pass
+    return None
+
+
+def _clean_defaulted_nulls(fn_name: str, fn_args: dict[str, Any]) -> dict[str, Any]:
+    """Drop explicit null values only for optional parameters that have non-null schema defaults."""
+    defaulted_non_null: dict[str, set[str]] = {
+        "query_metric": {"sort", "limit"},
+        "explain_change": {"top_k"},
+        "predict_delay": set(),
+    }
+    drop_keys = defaulted_non_null.get(fn_name, set())
+    return {k: v for k, v in fn_args.items() if not (k in drop_keys and v is None)}
+
+
 class CopilotRouter:
     """Routes copilot queries in deterministic offline mode or OpenAI-compatible online mode."""
 
     def __init__(self, toolkit: CopilotToolkit, config: AppConfig) -> None:
         self.toolkit = toolkit
         self.config = config
+
+    def _build_online_system_prompt(self) -> str:
+        metrics_lines = [
+            f"- {m.metric_id} ({m.display_name}, unit={m.unit}): {m.definition}"
+            for m in self.toolkit.catalog.list_metrics()
+        ]
+        metrics_block = "\n".join(metrics_lines)
+        return (
+            "你是受控电商经营参谋（System B）。你只能通过已注册的 3 个确定性工具回答问题："
+            "`query_metric`、`explain_change`、`predict_delay`。\n"
+            "已登记的 5 个标准指标（严禁将未登记口径擅自替换为标准指标）：\n"
+            f"{metrics_block}\n\n"
+            "必须严格遵守以下治理规则：\n"
+            "1. 严禁生成或执行原始 SQL；如请求涉及越权表/字段或 SQL 注入，返回 JSON "
+            '{"action":"refuse","reason":"..."}。\n'
+            "2. 参数约定：\n"
+            "   - `query_metric` 时间区间为左闭右开 `[start_month, end_month)`，end_month 必须严格晚于 start_month。"
+            "例如查询单月 2026-02 必须填 start_month='2026-02', end_month='2026-03'；"
+            "查询 2026-01 到 2026-02 闭区间必须填 start_month='2026-01', end_month='2026-03'。\n"
+            "   - 若查询特定州（如 SP/RJ/PE/MG）或特定品类（如 toys/furniture_decor/health_beauty/bed_bath_table/computers_accessories），"
+            "必须同时设置 `dimension` 与 `filter_value`；全平台汇总则 dimension=null, filter_value=null。\n"
+            "   - 若用户要求排名/前N/降序/最高，设置 `sort='value_desc'` 且 `limit=N`；否则 `sort='month_asc'`, `limit=200`。\n"
+            "   - 若 `context` 中已提供结构化参数对象，优先按 context 参数调用对应工具。\n"
+            "3. 澄清规则（严禁猜测缺失字段或含混口径！满足任一条件时不调用工具，直接输出 JSON "
+            '{"action":"clarify","missing_fields":[...],"reason":"..."}）：\n'
+            "   - 指标歧义或未登记（如“销售额/总收入/营收/净收入/利润/客单价/履约表现/整体情况”等非标准指标）：missing_fields 包含 \"metric\"。\n"
+            "   - 普通指标查询缺少明确 YYYY-MM 月份或时间范围（如仅说“最近”或未给月份）：missing_fields 包含 \"time_range\"。\n"
+            "   - 异动归因/变化原因分解（explain_change）缺少任意必填项时，按实际缺失列出对应标准字段名："
+            "\"metric\"（须为 delay_rate 或 gmv_brl）、\"dimension\"（state 或 category）、\"month\"（YYYY-MM）、\"comparison\"（mom 环比 或 yoy 同比）。\n"
+            "   - 单笔订单延迟预测（predict_delay）缺少下单特征时，missing_fields 必须包含 \"order_purchase_timestamp\" 及其他缺失特征名。"
+        )
 
     def handle(
         self,
@@ -514,13 +589,9 @@ class CopilotRouter:
                 api_key=self.config.openai_api_key,
                 base_url=self.config.openai_base_url,
                 timeout=self.config.openai_timeout_seconds,
+                max_retries=4,
             )
-            system_prompt = (
-                "你是受控电商经营参谋。你只能通过已注册的 3 个确定性工具回答问题："
-                "query_metric、explain_change、predict_delay。严禁生成或执行原始 SQL，"
-                "严禁猜测缺失的时间范围或歧义指标；如信息不足，请直接返回 JSON "
-                "{\"action\":\"clarify\",\"missing_fields\":[...],\"reason\":\"...\"}。"
-            )
+            system_prompt = self._build_online_system_prompt()
             messages: list[dict[str, Any]] = [
                 {"role": "system", "content": system_prompt},
                 {
@@ -535,39 +606,72 @@ class CopilotRouter:
                     ),
                 },
             ]
-            resp = client.chat.completions.create(
-                model=self.config.openai_model,
-                temperature=0.0,
-                messages=messages,  # type: ignore[arg-type]
-                tools=self.toolkit.openai_tool_schemas(),  # type: ignore[arg-type]
-                tool_choice="auto",
-            )
+            create_kwargs: dict[str, Any] = {
+                "model": self.config.openai_model,
+                "temperature": 0.0,
+                "messages": messages,
+                "tools": self.toolkit.openai_tool_schemas(),
+                "tool_choice": "auto",
+            }
+            if "dashscope" in self.config.openai_base_url.lower():
+                create_kwargs["extra_body"] = {"enable_thinking": False}
+            resp = client.chat.completions.create(**create_kwargs)
         except Exception as exc:
             raise ServiceUnavailableError(f"Upstream LLM service error: {type(exc).__name__}") from exc
 
         choice = resp.choices[0].message
         tool_calls = getattr(choice, "tool_calls", None) or []
         if not tool_calls:
-            # Model declined tool call -> treat as clarification without fabricating numbers
+            # Model declined tool call -> inspect structured refuse/clarify JSON without fabricating numbers
             content = (choice.content or "").strip()
+            parsed = _extract_json_object(content)
+            if isinstance(parsed, dict) and str(parsed.get("action", "")).lower() == "refuse":
+                reason_msg = str(parsed.get("reason") or "请求超出受控语义层访问边界，已由模型策略拒绝。")
+                self.toolkit.executor.record_audit(
+                    trace_id=trace_id,
+                    intent_hash="refused_online_model",
+                    query_hash="none",
+                    decision="deny",
+                    reason_code="REFUSE_ONLINE_MODEL",
+                    row_count=0,
+                    elapsed_ms=0.0,
+                )
+                return CopilotAnswer(
+                    status="refuse",
+                    mode="online",
+                    summary=reason_msg,
+                    missing_fields=[],
+                    result=None,
+                    evidence=[],
+                    reason_code="REFUSE_ONLINE_MODEL",
+                    trace_id=trace_id,
+                    snapshot_id=self.toolkit.snapshot_id,
+                    version=__version__,
+                )
+
             missing: list[str] = ["metric", "time_range"]
-            try:
-                parsed = json.loads(content)
-                if isinstance(parsed, dict) and isinstance(parsed.get("missing_fields"), list):
-                    missing = [str(x) for x in parsed["missing_fields"]]
-            except Exception:
-                pass
+            reason_text = "请补充明确的指标口径、时间范围或维度参数后重试。"
+            if isinstance(parsed, dict):
+                if isinstance(parsed.get("missing_fields"), list) and parsed["missing_fields"]:
+                    missing = [str(x).strip() for x in parsed["missing_fields"] if str(x).strip()]
+                if isinstance(parsed.get("reason"), str) and parsed["reason"].strip():
+                    reason_text = parsed["reason"].strip()
             return self._clarify(
                 "online",
                 missing,
                 "CLARIFY_ONLINE_MODEL",
-                "请补充明确的指标口径、时间范围或维度参数后重试。",
+                reason_text,
                 trace_id,
             )
 
         call = tool_calls[0]
         fn_name = call.function.name
-        fn_args = json.loads(call.function.arguments or "{}")
+        raw_args = call.function.arguments or "{}"
+        parsed_args = _extract_json_object(raw_args)
+        fn_args = parsed_args if isinstance(parsed_args, dict) else json.loads(raw_args)
+        if not isinstance(fn_args, dict):
+            raise ServiceUnavailableError(f"Tool call arguments must be a JSON object, got {type(fn_args).__name__}")
+        fn_args = _clean_defaulted_nulls(fn_name, fn_args)
 
         if fn_name == "query_metric":
             intent = QueryIntent.model_validate(fn_args)

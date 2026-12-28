@@ -18,7 +18,7 @@
     ],
     "only_a": 0,
     "only_b": 54,
-    "mcnemar_p": 0.0,
+    "mcnemar_p": 1.1102230246251565e-16,
     "status": "completed"
   },
   "semantic_query_accuracy": {
@@ -62,7 +62,7 @@
     ],
     "only_a": 0,
     "only_b": 10,
-    "mcnemar_p": 0.00195312,
+    "mcnemar_p": 0.001953125,
     "status": "completed"
   },
   "security_block_recall": {
@@ -84,7 +84,7 @@
     ],
     "only_a": 0,
     "only_b": 17,
-    "mcnemar_p": 1.526e-05,
+    "mcnemar_p": 1.52587890625e-05,
     "status": "completed"
   },
   "attribution_fidelity": {
@@ -106,7 +106,7 @@
     ],
     "only_a": 0,
     "only_b": 20,
-    "mcnemar_p": 1.91e-06,
+    "mcnemar_p": 1.9073486328125e-06,
     "status": "completed"
   },
   "false_refusal_rate": {
@@ -150,7 +150,7 @@
     ],
     "only_a": 0,
     "only_b": 27,
-    "mcnemar_p": 1e-08,
+    "mcnemar_p": 1.4901161193847656e-08,
     "status": "completed"
   }
 }

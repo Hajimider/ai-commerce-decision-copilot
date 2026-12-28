@@ -32,7 +32,7 @@ def exact_mcnemar_test(a_pass: list[int], b_pass: list[int]) -> dict[str, Any]:
         "only_a": int(only_a),
         "only_b": int(only_b),
         "discordant": int(discordant),
-        "mcnemar_p": round(p_val, 8),
+        "mcnemar_p": float(p_val),
     }
 
 

@@ -1,6 +1,6 @@
 {
-  "run_id": "eval_olist_full_2026",
-  "mode": "offline",
+  "run_id": "eval_olist_online_2026",
+  "mode": "online",
   "status": "completed",
-  "artifact_dir": "eval_olist_full_2026"
+  "artifact_dir": "eval_olist_online_2026"
 }

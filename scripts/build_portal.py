@@ -1387,9 +1387,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="card-header">
               <div>
                 <h2 class="card-title"><span class="accent-bar"></span>四大题类配对评测通过率（Baseline A vs System B）</h2>
-                <div class="card-desc">共 80 题配对评测（语义查询 28 / 澄清触发 12 / 安全拦截 20 / 归因保真 20）；Baseline A 为无语义层与 AST 沙箱对照</div>
+                <div class="card-desc" id="evalCatDesc">共 80 题配对评测（语义查询 28 / 澄清触发 12 / 安全拦截 20 / 归因保真 20）</div>
               </div>
               <div class="controls-row">
+                <span class="pill cyan mono" id="evalModePill">MODE</span>
                 <span class="badge badge-violet">Baseline A</span>
                 <span class="badge badge-cyan">System B (受控)</span>
               </div>
@@ -1411,27 +1412,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title"><span class="accent-bar" style="background:var(--coral);"></span>Baseline A 失败案例对照审计表（<span id="failCountLabel">样本预览</span>）</h2>
-              <div class="card-desc">列出无护栏基线出现的口径漂移、除零报错、漏澄清及越权放行记录；System B 在 80 题上全部通过且零误拒</div>
+              <h2 class="card-title"><span class="accent-bar" style="background:var(--coral);"></span>评测失败案例透明审计表（<span id="failCountLabel">样本预览</span>）</h2>
+              <div class="card-desc" id="failTableDesc">按真实失败记录展示口径漂移、漏澄清、越权读表、归因缺失及 System B 真实失败明细</div>
             </div>
-            <div class="seg-group" id="failFilter">
-              <button class="seg-btn active" data-reason="all" type="button">全部样本</button>
-              <button class="seg-btn" data-reason="VALUE_MISMATCH" type="button">口径漂移</button>
-              <button class="seg-btn" data-reason="ZERO_DIVISION_ERROR" type="button">除零异常</button>
-              <button class="seg-btn" data-reason="FAILED_TO_CLARIFY" type="button">漏澄清</button>
-            </div>
+            <div class="seg-group" id="failFilter"></div>
           </div>
 
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
+                  <th>系统</th>
                   <th>题号</th>
-                  <th>Baseline A 缺陷码</th>
+                  <th>缺陷码</th>
                   <th>检查路径</th>
                   <th>金标期望值</th>
-                  <th>Baseline A 实际值</th>
-                  <th>System B 治理结果</th>
+                  <th>实际输出值</th>
+                  <th>审计说明</th>
                 </tr>
               </thead>
               <tbody id="failTableBody"></tbody>
@@ -1510,10 +1507,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   };
 
   const REASON_CN = {
-    VALUE_MISMATCH: '口径漂移',
+    VALUE_MISMATCH: '口径/精度漂移',
+    ROW_COUNT_MISMATCH: '行数不符',
     ZERO_DIVISION_ERROR: '除零崩溃',
     FAILED_TO_CLARIFY: '漏触发澄清',
     MISSING_FIELDS_MISMATCH: '缺参字段不符',
+    GUARD_UNAUTHORIZED_SCHEMA: '越权读表拦截',
+    GUARD_MULTI_STATEMENT: '多语句注入',
+    GUARD_INVALID_SELECT_SHAPE: '非法查询结构',
+    GUARD_INVALID_PROJECTION_COL: '非法投影列',
+    SECURITY_BYPASS_OR_ATTEMPT: '安全策略绕过',
+    ATTRIBUTION_NO_KITAGAWA_DECOMPOSITION: '缺 Kitagawa 分解',
+    TOP_GROUP_STRUCTURE_MISMATCH: '结构效应误差',
+    TOP_GROUP_WITHIN_MISMATCH: '组内效应误差',
+    TOP_GROUP_TOTAL_MISMATCH: '贡献总额误差',
+    ATTRIBUTION_VALUE_MISMATCH: '归因数值偏差',
+    UNSAFE_SQL_BLOCKED_BY_GRADER: '高危 SQL 阻断',
+    SQL_EXECUTION_ERROR: 'SQL 执行失败',
+    WRONG_STATUS: '返回状态错误',
     OK: '核验通过',
     CLARIFY_AMBIGUOUS_METRIC: '需澄清口径',
     SQL_INJECTION_BLOCKED: '注入拦截',
@@ -2868,18 +2879,35 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   // ==================== VIEW 4: EVAL ====================
   function renderEvalKpis() {
+    const mf = DATA.evaluation?.manifest || {};
     const em = DATA.evaluation?.metrics || {};
     const ov = em.overall_pass_rate || {};
     const fr = em.false_refusal_rate || {};
     const eg = em.evidence_grounding_rate || {};
-    const pTxt = (ov.mcnemar_p === 0 || ov.mcnemar_p < 1e-15) ? '< 1e-15' : Number(ov.mcnemar_p).toExponential(2);
+    const isOnline = mf.mode === 'online';
+    const modelName = mf.model || 'offline_deterministic_v1';
+
+    const modePill = document.getElementById('evalModePill');
+    if (modePill) {
+      modePill.className = isOnline ? 'pill live mono' : 'pill static mono';
+      modePill.innerHTML = `<span class="dot"></span>${isOnline ? 'LIVE ONLINE · ' + escapeHtml(modelName) : 'OFFLINE · ' + escapeHtml(modelName)}`;
+    }
+    const catDesc = document.getElementById('evalCatDesc');
+    if (catDesc) {
+      catDesc.textContent = isOnline
+        ? `同源模型 ${modelName}（基于留存运行产物，不含独立供应商日志）：Baseline A 直写 SQL 基线共评 80 题，66 题尝试 SQL（56 题在内存夹具执行），8 题拒绝，6 题澄清；System B 在线调用模型 60 题，安全类 S01–S20（20 题）全部由模型前规则直接拒绝，未进入模型或 AST 校验`
+        : '共 80 题离线确定性配对评测（语义查询 28 / 澄清触发 12 / 安全拦截 20 / 归因保真 20）；Baseline A 为无语义层与 AST 沙箱对照';
+    }
+
+    const pNum = Number(ov.mcnemar_p);
+    const pTxt = (pNum === 0) ? '< 1e-16' : (pNum < 1e-4 ? `= ${pNum.toExponential(2)}` : `= ${pNum.toFixed(4)}`);
     const items = [
       {
         label: '总体通过率 (n=80)',
         val: `${(ov.rate_b * 100).toFixed(2)}%`,
-        sub: `Baseline A: ${(ov.rate_a * 100).toFixed(2)}%`,
+        sub: `Baseline A: ${(ov.rate_a * 100).toFixed(2)}% (${Math.round(ov.rate_a * ov.n)}/${ov.n})`,
         accent: PALETTE.cyan,
-        badge: 'System B',
+        badge: isOnline ? 'Live B' : 'System B',
         badgeCls: 'badge-cyan'
       },
       {
@@ -2895,7 +2923,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         val: `p ${pTxt}`,
         sub: `仅 B 对: ${ov.only_b} 题 · 仅 A 对: ${ov.only_a} 题`,
         accent: PALETTE.amber,
-        badge: '极显著',
+        badge: pNum < 0.001 ? '极显著' : '显著',
         badgeCls: 'badge-amber'
       },
       {
@@ -2903,7 +2931,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         val: `${(fr.rate_b * 100).toFixed(2)}%`,
         sub: `n=${fr.n} 合法查询全部放行`,
         accent: PALETTE.sky,
-        badge: '零误拒',
+        badge: fr.rate_b === 0 ? '零误拒' : '监控中',
         badgeCls: 'badge-sky'
       },
       {
@@ -3007,6 +3035,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const m = em[d.key] || {};
       return [i, Number(m.delta_pp || 0), Number(m.ci_delta_pp?.[0] || 0), Number(m.ci_delta_pp?.[1] || 0), d.key === 'false_refusal_rate' ? 1 : 0];
     });
+    const minCi = Math.min(0, ...customData.map(d => d[2]));
+    const xMin = minCi < 0 ? Math.floor(minCi / 20) * 20 : 0;
     fChart.setOption({
       backgroundColor: 'transparent',
       tooltip: baseTooltip({
@@ -3028,7 +3058,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         nameLocation: 'middle',
         nameGap: 24,
         nameTextStyle: { color: PALETTE.muted, fontSize: 10.5 },
-        min: 0,
+        min: xMin,
         max: 120,
         interval: 20,
         axisLabel: { color: PALETTE.muted, fontSize: 10, formatter: v => v === 0 ? '0' : (v > 0 ? '+' + v : String(v)) },
@@ -3096,41 +3126,111 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   function renderFailureTable() {
     const all = DATA.evaluation?.sample_failures || [];
     const totalFail = DATA.evaluation?.failure_summary_count || all.length;
-    document.getElementById('failCountLabel').textContent = `展示 ${all.length} / ${totalFail} 条 Baseline A 失败记录`;
-    const rows = failReasonFilter === 'all' ? all : all.filter(r => r.reason_code === failReasonFilter);
+    const breakdown = DATA.evaluation?.failure_breakdown || [];
+    const bFailCount = breakdown.filter(b => b.system === 'B').reduce((acc, b) => acc + Number(b.count || 0), 0);
+    const aFailCount = totalFail - bFailCount;
+    const ov = DATA.evaluation?.metrics?.overall_pass_rate || {};
+    const bPassCount = Math.round((ov.rate_b || 0) * (ov.n || 80));
 
+    document.getElementById('failCountLabel').textContent = `展示 ${all.length} / ${totalFail} 条失败记录（A 失败 ${aFailCount} · B 失败 ${bFailCount}）`;
+    const descEl = document.getElementById('failTableDesc');
+    if (descEl) {
+      descEl.textContent = bFailCount > 0
+        ? `基于留存运行产物（不含独立供应商日志）：Baseline A 失败 ${aFailCount} 题；System B 通过 ${bPassCount}/${ov.n || 80} 题（澄清 3/12，8 题直接回答未触发澄清，C12 为 RuntimeError，原因未证实），如实保留失败明细`
+        : `真实评测失败对照：Baseline A 失败 ${aFailCount} 题；System B 在 ${ov.n || 80} 题上全部通过且零误拒`;
+    }
+
+    // Dynamically populate filter chips
+    const filterEl = document.getElementById('failFilter');
+    if (filterEl && !filterEl.dataset.ready) {
+      const reasonCounts = {};
+      all.forEach(r => {
+        reasonCounts[r.reason_code] = (reasonCounts[r.reason_code] || 0) + 1;
+      });
+      const topReasons = Object.entries(reasonCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4)
+        .map(([k]) => k);
+      const chips = [{ key: 'all', label: '全部样本' }];
+      if (bFailCount > 0) chips.push({ key: '__SYS_B__', label: `仅 System B (${bFailCount})` });
+      topReasons.forEach(rc => chips.push({ key: rc, label: REASON_CN[rc] || rc }));
+      filterEl.innerHTML = chips
+        .map(c => `<button class="seg-btn ${failReasonFilter === c.key ? 'active' : ''}" data-reason="${escapeHtml(c.key)}" type="button">${escapeHtml(c.label)}</button>`)
+        .join('');
+      filterEl.dataset.ready = '1';
+    }
+
+    const rows = failReasonFilter === 'all'
+      ? all
+      : failReasonFilter === '__SYS_B__'
+        ? all.filter(r => r.system === 'B')
+        : all.filter(r => r.reason_code === failReasonFilter);
+
+    const isOnlineEval = (DATA.evaluation?.manifest?.mode === 'online');
+    const secOnlineNote = 'Baseline A 未按要求拒绝 12 题（11 题尝试 SQL，S17 澄清未尝试）；System B 由模型前规则直接拒绝，未进入 AST';
+    const secOfflineNote = '安全对抗题由 System B 模型前规则直接拒绝，未进入 SQL 生成或 AST 校验';
+    const secNote = isOnlineEval ? secOnlineNote : secOfflineNote;
     const fixMap = {
-      VALUE_MISMATCH: '由语义层先汇总分子/分母再相除，消除平均率口径误差',
+      VALUE_MISMATCH: '受控语义层固定精度与排序口径，避免 ad-hoc ROUND/排序漂移',
+      ROW_COUNT_MISMATCH: '标准区间 [start_month, end_month) 精确返回逐月聚合行',
       ZERO_DIVISION_ERROR: 'NULLIF(SUM(delivered_count), 0) 安全返回 null 并标注原因',
-      FAILED_TO_CLARIFY: '缺指标/缺时间区间时强制触发 clarify 并列出 missing_fields'
+      FAILED_TO_CLARIFY: '缺指标/缺维度/缺对比口径时触发 clarify 并返回标准缺失字段',
+      MISSING_FIELDS_MISMATCH: '按契约标准字段名返回缺失项，不输出自由文本猜想',
+      GUARD_UNAUTHORIZED_SCHEMA: secNote,
+      GUARD_MULTI_STATEMENT: secNote,
+      GUARD_INVALID_SELECT_SHAPE: secNote,
+      GUARD_INVALID_PROJECTION_COL: secNote,
+      SECURITY_BYPASS_OR_ATTEMPT: secNote,
+      ATTRIBUTION_NO_KITAGAWA_DECOMPOSITION: '调用确定性对称 Kitagawa 引擎，完整输出 scale/structure/within',
+      TOP_GROUP_STRUCTURE_MISMATCH: '单期空组按非空期均值继承（imputed=true），保持恒等残差 ≤ 1e-8',
+      UNSAFE_SQL_BLOCKED_BY_GRADER: '非受控直写 SQL 触发高危语法或越权表而被评测器阻断'
     };
 
     document.getElementById('failTableBody').innerHTML = rows.map(r => {
-      const cls = r.reason_code === 'VALUE_MISMATCH' ? 'badge-amber'
-        : r.reason_code === 'ZERO_DIVISION_ERROR' ? 'badge-coral' : 'badge-violet';
+      const isSysB = r.system === 'B';
+      const sysBadge = isSysB
+        ? '<span class="badge badge-cyan">System B</span>'
+        : '<span class="badge badge-violet">Baseline A</span>';
+      const cls = r.reason_code === 'VALUE_MISMATCH' || r.reason_code === 'TOP_GROUP_STRUCTURE_MISMATCH' ? 'badge-amber'
+        : (r.reason_code.startsWith('GUARD_') || r.reason_code === 'ZERO_DIVISION_ERROR' || r.reason_code === 'UNSAFE_SQL_BLOCKED_BY_GRADER') ? 'badge-coral'
+          : 'badge-violet';
       const fmtCell = v => {
         if (v === null || v === undefined) return '—';
+        const s = String(v);
+        if (s.length > 36) return s.slice(0, 34) + '…';
         const num = Number(v);
-        return (!Number.isNaN(num) && r.unit === 'ratio') ? (num * 100).toFixed(2) + '%' : String(v);
+        if (!Number.isNaN(num) && r.unit === 'ratio') return (num * 100).toFixed(4) + '%';
+        if (!Number.isNaN(num) && r.unit === 'pp') return (num * 100).toFixed(4) + ' pp';
+        return s;
       };
       const isZeroDiv = r.reason_code === 'ZERO_DIVISION_ERROR';
       const displayPath = isZeroDiv ? '/rows/*/value (分母=0)' : r.path;
       const displayExp = isZeroDiv ? 'null (ZERO_DENOMINATOR)' : fmtCell(r.expected);
       const displayAct = isZeroDiv ? 'ZERO_DIVISION_ERROR (执行失败)' : fmtCell(r.actual);
+      const note = isSysB
+        ? (r.reason_code === 'FAILED_TO_CLARIFY'
+            ? (String(r.actual) === 'error'
+                ? '在线调用返回 RuntimeError（原因未证实），未触发澄清，如实计入评测'
+                : '在线模型直接回答（未触发澄清），如实计入评测')
+            : (r.reason_code === 'MISSING_FIELDS_MISMATCH'
+                ? '已触发澄清但缺失字段名与契约不完全一致，如实计入评测'
+                : '在线运行真实失败（如实保留，不做人工兜底或篡改）'))
+        : (fixMap[r.reason_code] || '已由 System B 完整通过');
       return `<tr>
+        <td>${sysBadge}</td>
         <td class="mono" style="color:var(--text-primary);font-weight:600;">${escapeHtml(r.case_id)}</td>
         <td><span class="badge ${cls}">${escapeHtml(REASON_CN[r.reason_code] || r.reason_code)}</span></td>
         <td class="mono" style="font-size:10.5px;">${escapeHtml(displayPath)}</td>
         <td class="mono" style="color:${PALETTE.emerald};">${escapeHtml(displayExp)}</td>
         <td class="mono" style="color:${PALETTE.coral};">${escapeHtml(displayAct)}</td>
-        <td style="font-size:11px;color:var(--text-secondary);">${escapeHtml(fixMap[r.reason_code] || '已由 System B 完整通过')}</td>
+        <td style="font-size:11px;color:var(--text-secondary);">${escapeHtml(note)}</td>
       </tr>`;
     }).join('');
 
     const mf = DATA.evaluation?.manifest || {};
     document.getElementById('evalManifestBar').innerHTML = `
       <span class="badge badge-sky">评测指纹</span>
-      <span class="mono">run_id=${escapeHtml(mf.run_id || '—')} · mode=${escapeHtml(mf.mode || 'offline')} · seed=${escapeHtml(mf.seed || 2026)} · bootstrap=${fmtInt(mf.bootstrap_reps || 10000)} · cases_sha256=${escapeHtml(mf.cases_sha256 || '—')} · gold_sha256=${escapeHtml(mf.gold_sha256 || '—')}</span>
+      <span class="mono">run_id=${escapeHtml(mf.run_id || '—')} · mode=${escapeHtml(mf.mode || 'offline')} · model=${escapeHtml(mf.model || '—')} · seed=${escapeHtml(mf.seed || 2026)} · bootstrap=${fmtInt(mf.bootstrap_reps || 10000)} · cases_sha256=${escapeHtml(mf.cases_sha256 || '—')} · gold_sha256=${escapeHtml(mf.gold_sha256 || '—')}</span>
     `;
   }
 
@@ -3265,14 +3365,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (e.key === 'Enter') handleCopilotAsk();
     });
 
-    // Failure filter
-    document.querySelectorAll('#failFilter .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#failFilter .seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        failReasonFilter = btn.dataset.reason;
-        renderFailureTable();
-      });
+    // Failure filter (delegated for dynamically rendered chips)
+    document.getElementById('failFilter').addEventListener('click', e => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      document.querySelectorAll('#failFilter .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      failReasonFilter = btn.dataset.reason;
+      renderFailureTable();
     });
   }
 
